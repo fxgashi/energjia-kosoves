@@ -376,12 +376,12 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
 
     <div class="fp" id="coalP">
       <div>
-        <p class="src" style="margin:0 0 12px">Sa parqe ere si ai i Bajgorës do të duheshin për ta zëvendësuar thëngjillin e Kosovës A dhe B?</p>
-        <div class="wk"><span id="wNv">5</span> <span style="font-size:.45em;color:var(--mute)">parqe ere</span></div>
+        <p class="src" style="margin:0 0 12px">Sa parqe me erë si ai i Bajgorës do të prodhonin po aq energji elektrike sa Kosova A dhe B gjatë një viti?</p>
+        <label for="wYear">Viti referues: </label><select id="wYear"><option value="2025">2025</option><option value="2024">2024</option></select><div class="wk"><span id="wNv">5</span> <span style="font-size:.45em;color:var(--mute)">parqe ere</span></div>
         <input type="range" id="wN" min="0" max="40" step="1" value="5" aria-label="Numri i parqeve të erës">
         <div id="wPct"><i></i></div>
         <p class="src" id="wTxt" style="margin:8px 0 0"></p>
-        <p class="m" style="margin-top:12px">Parku i Bajgorës: 27 turbina, 102,6 MW, rreth 320 GWh në vit, pra mesatarisht rreth 37 MW gjatë gjithë vitit. Burimi: <a href="https://en.wikipedia.org/wiki/Bajgora_Wind_Farm" style="color:var(--cyan)">Wikipedia</a>. Thëngjilli: matja e fundit e KOSTT.</p>
+        <p class="m" style="margin-top:12px"><span id="wSource"></span> Ky është skenar ilustrues, jo parashikim apo studim fizibiliteti. Barazimi i energjisë vjetore nuk garanton furnizim në çdo orë. Nevojiten burime fleksibile, ruajtje e energjisë, rezerva, importe dhe rrjet i përshtatshëm. Çdo simbol në hartë përfaqëson një park, jo një turbinë.</p>
       </div>
       <svg id="wmap" viewBox="80 90 640 580" role="img" aria-label="Turbinat e erës në hartën e Kosovës"><path class="kp" id="wks"/><g id="wtur"></g></svg>
     </div>
@@ -708,13 +708,13 @@ function extras(x,isSample,SP){
 }
 
 // ---------- Facts and map info (each fact has a source) ----------
-const SRC={kA:'https://en.wikipedia.org/wiki/Kosovo_A_Power_Station',kB:'https://en.wikipedia.org/wiki/Kosovo_B_Power_Station',coal:'https://en.wikipedia.org/wiki/Coal_in_Kosovo',baj:'https://en.wikipedia.org/wiki/Bajgora_Wind_Farm',wind:'https://en.wikipedia.org/wiki/List_of_wind_farms_in_Kosovo',entsoe:'https://balkangreenenergynews.com/rs/entso-e-i-kosovski-kostt-potpisali-sporazum-o-povezivanju/',kostt:'https://kostt.com/Content/ViewFiles/Brochures/B22.pdf',alpex:'https://me.rks-gov.net/?p=24065',ask:'https://askapi.rks-gov.net/Custom/a4848af5-1d99-40d4-acd1-d85f2aed7551.pdf',strat:'https://en.wikipedia.org/wiki/Electrical_energy_in_Kosovo',ujman:'https://kostt.com/Content/ViewFiles/Transparency/BasicMarketDataOnGeneration/Kapacitetet%20e%20instaluara%20te%20njesive%20gjeneruese.pdf',kostt13:'https://kostt.com:443/Content/ViewFiles/Brochures/Broshura_Profili_i_KOSTT_2013.pdf'};
+const SRC={kA:'https://en.wikipedia.org/wiki/Kosovo_A_Power_Station',kB:'https://en.wikipedia.org/wiki/Kosovo_B_Power_Station',coal:'https://en.wikipedia.org/wiki/Coal_in_Kosovo',baj:'https://www.ero-ks.org/zrre/sites/default/files/Publikimet/Raportet%20Vjetor/Raporti%20vjetor%202025.pdf',wind:'https://en.wikipedia.org/wiki/List_of_wind_farms_in_Kosovo',entsoe:'https://balkangreenenergynews.com/rs/entso-e-i-kosovski-kostt-potpisali-sporazum-o-povezivanju/',kostt:'https://kostt.com/Content/ViewFiles/Brochures/B22.pdf',alpex:'https://me.rks-gov.net/?p=24065',ask:'https://askapi.rks-gov.net/Custom/a4848af5-1d99-40d4-acd1-d85f2aed7551.pdf',strat:'https://en.wikipedia.org/wiki/Electrical_energy_in_Kosovo',ujman:'https://kostt.com/Content/ViewFiles/Transparency/BasicMarketDataOnGeneration/Kapacitetet%20e%20instaluara%20te%20njesive%20gjeneruese.pdf',kostt13:'https://kostt.com:443/Content/ViewFiles/Brochures/Broshura_Profili_i_KOSTT_2013.pdf'};
 const FACTS={
 sq:[
  ['1962','Njësia e parë e Kosovës A nisi punën me 65 MW. E fundit, A5, u ndërtua më 1975. A1 dhe A2 janë jashtë funksionit; A3, A4 dhe A5 punojnë ende.','kA'],
  ['183 m','Dy njësitë e Kosovës B, nga 340 MW secila (1983 dhe 1984), ndajnë një oxhak të vetëm 183 metra të lartë.','kB'],
  ['1922','Thëngjilli (linjiti) nxirret në pellgun e Kosovës që nga viti 1922. Centralet janë vetëm rreth 3 km nga kufiri i komunës së Prishtinës.','coal'],
- ['27','turbina ka parku i erës në Bajgorë: 102,6 MW, në 1.800 metra lartësi, rreth 320 GWh në vit. Është parku më i madh i erës në Kosovë.','baj'],
+ ['27','turbina ka parku i erës në Bajgorë: 103,41 MW, në 1.800 metra lartësi, 251,8 GWh të prodhuara në 2025. Është parku më i madh i erës në Kosovë.','baj'],
  ['2018','Parku i erës Kitka (32,4 MW) në Kamenicë nisi punën dhe u bë parku i parë i erës në Kosovë.','wind'],
  ['2020','KOSTT nënshkroi marrëveshjen me ENTSO-E dhe Kosova u bë zonë e pavarur kontrolli e rrjetit elektrik.','entsoe'],
  ['8','linja ndërkufitare e lidhin rrjetin e Kosovës me vendet fqinje.','kostt'],
@@ -725,7 +725,7 @@ en:[
  ['1962','Kosova A’s first unit started with 65 MW. The last one, A5, was built in 1975. A1 and A2 are out of service; A3, A4 and A5 still run.','kA'],
  ['183 m','Kosova B’s two 340 MW units (1983 and 1984) share a single 183-metre chimney.','kB'],
  ['1922','Lignite has been mined in the Kosovo basin since 1922. The plants are only about 3 km from Prishtina’s municipal border.','coal'],
- ['27','turbines make up the Bajgora wind farm: 102.6 MW at 1,800 metres, about 320 GWh a year. It is Kosovo’s largest wind farm.','baj'],
+ ['27','turbines make up the Bajgora wind farm: 103.41 MW at 1,800 metres, 251.8 GWh generated in 2025. It is Kosovo’s largest wind farm.','baj'],
  ['2018','The Kitka wind farm (32.4 MW) in Kamenica came online as Kosovo’s first wind farm.','wind'],
  ['2020','KOSTT signed its agreement with ENTSO-E and Kosovo became an independent control area of the European grid.','entsoe'],
  ['8','cross-border lines connect Kosovo’s grid with its neighbours.','kostt'],
@@ -736,21 +736,21 @@ de:[
  ['1962','Der erste Block von Kosova A ging mit 65 MW in Betrieb. Der letzte, A5, wurde 1975 gebaut. A1 und A2 sind stillgelegt; A3, A4 und A5 laufen noch.','kA'],
  ['183 m','Die zwei 340-MW-Blöcke von Kosova B (1983 und 1984) teilen sich einen einzigen 183 Meter hohen Schornstein.','kB'],
  ['1922','Seit 1922 wird im Kosovo-Becken Braunkohle abgebaut. Die Kraftwerke liegen nur rund 3 km von der Gemeindegrenze Prishtinas entfernt.','coal'],
- ['27','Turbinen hat der Windpark Bajgora: 102,6 MW auf 1.800 Metern, rund 320 GWh pro Jahr. Er ist der größte Windpark im Kosovo.','baj'],
+ ['27','Turbinen hat der Windpark Bajgora: 103,41 MW auf 1.800 Metern, 251,8 GWh Erzeugung im Jahr 2025. Er ist der größte Windpark im Kosovo.','baj'],
  ['2018','Der Windpark Kitka (32,4 MW) in Kamenica ging als erster Windpark des Kosovo ans Netz.','wind'],
  ['2020','KOSTT unterzeichnete das Abkommen mit ENTSO-E; der Kosovo wurde eigene Regelzone des europäischen Netzes.','entsoe'],
  ['8','grenzüberschreitende Leitungen verbinden das Netz des Kosovo mit den Nachbarn.','kostt'],
  ['2024','Der Kosovo startete seinen Day-Ahead-Markt an der Börse ALPEX, als erster in der Region gleich mit Marktkopplung.','alpex'],
  ['62 %','des im Februar 2026 verbrauchten Stroms ging an Haushalte. Unternehmen und Industrie nutzten den Rest.','ask'],
  ['35 %','Ziel der Energiestrategie: Erneuerbare sollen bis 2031 35 % des Verbrauchs decken.','strat']]};
-const SRCN={kA:'Wikipedia',kB:'Wikipedia',coal:'Wikipedia',baj:'Wikipedia',wind:'Wikipedia',entsoe:'Balkan Green Energy News',kostt:'KOSTT',alpex:'Ministria e Ekonomisë',ask:'ASK',strat:'Wikipedia',ujman:'KOSTT',kostt13:'KOSTT'};
+const SRCN={kA:'Wikipedia',kB:'Wikipedia',coal:'Wikipedia',baj:'ZRRE',wind:'Wikipedia',entsoe:'Balkan Green Energy News',kostt:'KOSTT',alpex:'Ministria e Ekonomisë',ask:'ASK',strat:'Wikipedia',ujman:'KOSTT',kostt13:'KOSTT'};
 // Map info cards. live(x) returns the current line, or ''.
 const INFO={
  sq:{
   plant:{name:'Kosova A + B',text:'Termocentralet me linjit në Obiliq, pranë Prishtinës. Kosova B: 2 njësi nga 340 MW (1983–1984). Kosova A: njësitë A3, A4 dhe A5 nga rreth 200 MW, të ndërtuara deri më 1975.',src:'kB',live:x=>x.prod.coal?`Tani prodhojnë ${fmt(x.prod.coal)} MW`:''},
   ujman:{name:'Ujmani (Gazivoda)',text:'Hidrocentrali në liqenin e Ujmanit, me 2 gjeneratorë nga 19,5 MW, në punë që nga 1981.',src:'ujman',live:x=>x.prod.hydro?`Tani: e gjithë hidroenergjia e Kosovës ${fmt(x.prod.hydro)} MW`:''},
   kitka:{name:'Parku i erës Kitka',text:'32,4 MW në Kamenicë. Nisi punën më 2018 si parku i parë i erës në Kosovë.',src:'wind',live:x=>x.prod.wind?`Tani: e gjithë era në Kosovë ${fmt(x.prod.wind)} MW`:''},
-  bajgora:{name:'Parku i erës Bajgora',text:'27 turbina, 102,6 MW, në 1.800 m lartësi në veri të Mitrovicës. Parku më i madh i erës në Kosovë, rreth 320 GWh në vit.',src:'baj',live:x=>x.prod.wind?`Tani: e gjithë era në Kosovë ${fmt(x.prod.wind)} MW`:''},
+  bajgora:{name:'Parku i erës Bajgora',text:'27 turbina, 103,41 MW, në 1.800 m lartësi në veri të Mitrovicës. Parku më i madh i erës në Kosovë, 251,8 GWh të prodhuara në 2025.',src:'baj',live:x=>x.prod.wind?`Tani: e gjithë era në Kosovë ${fmt(x.prod.wind)} MW`:''},
   AL:{name:'Shqipëria',text:'Linja 400 kV Kosova B – Tirana 2 lidh dy vendet. Kosova dhe Shqipëria kanë bursë të përbashkët energjie, ALPEX.',src:'alpex'},
   RS:{name:'Serbia',text:'Lidhja më e dendur: linja 400 kV, 220 kV dhe dy linja 110 kV.',src:'kostt13'},
   MK:{name:'Maqedonia e Veriut',text:'E lidhur me Kosovën me një linjë 400 kV.',src:'kostt13'},
@@ -761,7 +761,7 @@ const INFO={
   plant:{name:'Kosova A + B',text:'Lignite power plants in Obiliq, next to Prishtina. Kosova B: 2 units of 340 MW (1983–1984). Kosova A: units A3, A4 and A5 of about 200 MW, built up to 1975.',src:'kB',live:x=>x.prod.coal?`Producing ${fmt(x.prod.coal)} MW right now`:''},
   ujman:{name:'Ujmani (Gazivoda)',text:'Hydropower plant on Lake Ujmani, with 2 generators of 19.5 MW, running since 1981.',src:'ujman',live:x=>x.prod.hydro?`Now: all hydropower in Kosovo ${fmt(x.prod.hydro)} MW`:''},
   kitka:{name:'Kitka wind farm',text:'32.4 MW in Kamenica. Came online in 2018 as Kosovo’s first wind farm.',src:'wind',live:x=>x.prod.wind?`Now: all wind in Kosovo ${fmt(x.prod.wind)} MW`:''},
-  bajgora:{name:'Bajgora wind farm',text:'27 turbines, 102.6 MW, at 1,800 m north of Mitrovica. Kosovo’s largest wind farm, about 320 GWh a year.',src:'baj',live:x=>x.prod.wind?`Now: all wind in Kosovo ${fmt(x.prod.wind)} MW`:''},
+  bajgora:{name:'Bajgora wind farm',text:'27 turbines, 103.41 MW, at 1,800 m north of Mitrovica. Kosovo’s largest wind farm, 251.8 GWh generated in 2025.',src:'baj',live:x=>x.prod.wind?`Now: all wind in Kosovo ${fmt(x.prod.wind)} MW`:''},
   AL:{name:'Albania',text:'The 400 kV Kosova B – Tirana 2 line links the two countries. Kosovo and Albania share a power exchange, ALPEX.',src:'alpex'},
   RS:{name:'Serbia',text:'The densest link: a 400 kV line, a 220 kV line and two 110 kV lines.',src:'kostt13'},
   MK:{name:'North Macedonia',text:'Linked to Kosovo by a 400 kV line.',src:'kostt13'},
@@ -772,7 +772,7 @@ const INFO={
   plant:{name:'Kosova A + B',text:'Braunkohlekraftwerke in Obiliq bei Prishtina. Kosova B: 2 Blöcke à 340 MW (1983–1984). Kosova A: Blöcke A3, A4 und A5 mit je rund 200 MW, gebaut bis 1975.',src:'kB',live:x=>x.prod.coal?`Erzeugen gerade ${fmt(x.prod.coal)} MW`:''},
   ujman:{name:'Ujmani (Gazivoda)',text:'Wasserkraftwerk am Ujmani-See mit 2 Generatoren à 19,5 MW, in Betrieb seit 1981.',src:'ujman',live:x=>x.prod.hydro?`Jetzt: gesamte Wasserkraft im Kosovo ${fmt(x.prod.hydro)} MW`:''},
   kitka:{name:'Windpark Kitka',text:'32,4 MW in Kamenica. 2018 als erster Windpark des Kosovo in Betrieb gegangen.',src:'wind',live:x=>x.prod.wind?`Jetzt: gesamter Wind im Kosovo ${fmt(x.prod.wind)} MW`:''},
-  bajgora:{name:'Windpark Bajgora',text:'27 Turbinen, 102,6 MW, auf 1.800 m nördlich von Mitrovica. Größter Windpark des Kosovo, rund 320 GWh pro Jahr.',src:'baj',live:x=>x.prod.wind?`Jetzt: gesamter Wind im Kosovo ${fmt(x.prod.wind)} MW`:''},
+  bajgora:{name:'Windpark Bajgora',text:'27 Turbinen, 103,41 MW, auf 1.800 m nördlich von Mitrovica. Größter Windpark des Kosovo, 251,8 GWh Erzeugung im Jahr 2025.',src:'baj',live:x=>x.prod.wind?`Jetzt: gesamter Wind im Kosovo ${fmt(x.prod.wind)} MW`:''},
   AL:{name:'Albanien',text:'Die 400-kV-Leitung Kosova B – Tirana 2 verbindet beide Länder. Kosovo und Albanien teilen sich die Strombörse ALPEX.',src:'alpex'},
   RS:{name:'Serbien',text:'Die dichteste Verbindung: eine 400-kV-, eine 220-kV- und zwei 110-kV-Leitungen.',src:'kostt13'},
   MK:{name:'Nordmazedonien',text:'Mit dem Kosovo über eine 400-kV-Leitung verbunden.',src:'kostt13'},
@@ -904,7 +904,14 @@ function home(){
 APPS.forEach((a,i)=>$('ap'+i).addEventListener('input',e=>{hours[i]=+e.target.value;$('ao'+i).textContent=nf(hours[i])+' orë';home()}));
 
 // Kosova pa thëngjill
-const BAJ_AVG=320000/8760; // MW average of a Bajgora-sized park
+const ENERGY_BASELINES={
+  2024:{coalMWh:5480400,windMWh:260800,source:'https://www.ero-ks.org/zrre/sites/default/files/Publikimet/Raportet%20Vjetor/Raporti%20vjetor%202024_ZRRE.pdf'},
+  2025:{coalMWh:4686500,windMWh:251807,source:'https://www.ero-ks.org/zrre/sites/default/files/Publikimet/Raportet%20Vjetor/Raporti%20vjetor%202025.pdf'}
+};
+function windEquivalence(n,coalMWh,windMWh){
+  if(!Number.isInteger(n)||n<0||n>40||!Number.isFinite(coalMWh)||coalMWh<0||!Number.isFinite(windMWh)||windMWh<=0)return null;
+  return {energy:n*windMWh,pct:coalMWh===0?null:n*windMWh/coalMWh*100,need:Math.ceil(coalMWh/windMWh)};
+}
 $('wks').setAttribute('d',$('ks').getAttribute('d'));
 const WP=(()=>{const ks=$('ks'),L=ks.getTotalLength(),poly=[];for(let i=0;i<400;i++){const q=ks.getPointAtLength(L*i/400);poly.push([q.x,q.y])}
   const inside=(x,y)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[a,b]=poly[i],[d,f]=poly[j];if((b>y)!==(f>y)&&x<(d-a)*(y-b)/(f-b)+a)c=!c}return c};
@@ -915,16 +922,21 @@ const WP=(()=>{const ks=$('ks'),L=ks.getTotalLength(),poly=[];for(let i=0;i<400;
 const turbine=(x,y,d)=>`<g class="tw" style="animation-delay:${d}s"><line x1="${x}" y1="${y}" x2="${x}" y2="${y+26}" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><g class="tb" style="animation-duration:${1.6+((x*7)%10)/10}s"><path d="M${x} ${y}l0 -15M${x} ${y}l13 7.5M${x} ${y}l-13 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="2.6" fill="#f5c542"/></g></g>`;
 let shownT=0;
 function coalGame(){
-  const n=+$('wN').value,coal=(lastX&&lastX.prod.coal)||0,wind=n*BAJ_AVG,pct=coal?wind/coal*100:0;
+  const n=+$('wN').value,year=$('wYear').value,b=ENERGY_BASELINES[year];
+  const result=b&&windEquivalence(n,b.coalMWh,b.windMWh);
+  if(!result||result.pct===null){$('wTxt').textContent='Krahasimi nuk është në dispozicion.';$('wPct').firstElementChild.style.width='0%';return}
+  const {energy,pct,need}=result;
   $('wNv').textContent=n;$('wPct').firstElementChild.style.width=Math.min(100,pct)+'%';
-  const need=coal?Math.ceil(coal/BAJ_AVG):0;
-  $('wTxt').innerHTML=coal?`${fmt(n*27)} turbina do të prodhonin mesatarisht <b>${fmt(wind)} MW</b>, pra <b>${fmt(pct)}%</b> të thëngjillit të matur (${fmt(coal)} MW). `+(pct>=100?'Mesatarisht mjafton, por era nuk fryn çdo orë: do të duheshin edhe bateri, hidro ose import për orët pa erë.':`Duhen rreth <b>${need} parqe</b> (${fmt(need*27)} turbina) që të arrihet mesatarja e thëngjillit.`):'';
+  const dec=v=>v.toLocaleString('sq-AL',{maximumFractionDigits:1});
+  $('wTxt').innerHTML=`${fmt(n*27)} turbina · ${dec(n*103.41)} MW kapacitet i instaluar · <b>${dec(energy/1000)} GWh në vit</b> · <b>${dec(pct)}%</b> e prodhimit vjetor nga thëngjilli (${year}). Për barazim vjetor duhen rreth <b>${need} parqe</b> (${fmt(need*27)} turbina). Kjo nuk garanton furnizim të pandërprerë.`;
+  $('wSource').innerHTML=`Bajgora: 27 turbina, 103,41 MW. Prodhimi real në ${year}: ${dec(b.windMWh/1000)} GWh; Kosova A dhe B: ${dec(b.coalMWh/1000)} GWh. Burimi: <a href="${b.source}" style="color:var(--cyan)">ZRRE, Raporti Vjetor ${year}</a>. `;
   const g=$('wtur');
   if(n<shownT){while(g.children.length>n)g.lastElementChild.remove()}
   else for(let i=shownT;i<n;i++)g.insertAdjacentHTML('beforeend',turbine(WP[i][0],WP[i][1]-26,RM?0:(i-shownT)*0.04));
   shownT=n;
 }
 $('wN').addEventListener('input',coalGame);
+$('wYear').addEventListener('change',coalGame);
 const setFun=h=>{$('fH').setAttribute('aria-pressed',h);$('fC').setAttribute('aria-pressed',!h);$('homeP').classList.toggle('on',h);$('coalP').classList.toggle('on',!h)};
 $('fH').addEventListener('click',()=>setFun(true));$('fC').addEventListener('click',()=>setFun(false));
 function fun(){home();coalGame()}
@@ -938,6 +950,7 @@ let failed=false;
 function showFail(){failed=true;$('badge').textContent=T('fail');$('head').innerHTML=esc(T('failH'));$('sub').textContent=T('failSub')+lastErr;$('bigN').textContent='–'}
 
 applyLang();
+coalGame();
 if(DEMO){load(SAMPLE,true);loadHist('week')}
 else{
   $('badge').textContent=T('loading');$('head').innerHTML=esc(T('reading'));$('sub').textContent='';
