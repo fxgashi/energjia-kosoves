@@ -4,20 +4,25 @@ Faqe në shqip që e shpjegon thjesht energjinë elektrike të Kosovës: sa prod
 
 ## Si funksionon
 
-- `index.html` – faqja (një skedar, pa build).
-- `api/power.php` – thërret Electricity Maps me tokenin tënd në server. Tokeni nuk del kurrë në shfletues. Ruan përgjigjen 10 minuta; nëse API bie, shfaq përgjigjen e fundit të mirë.
-- Faqja thërret `api/power.php` kur hapet dhe e rifreskon çdo 10 minuta. Nëse nuk merr përgjigje, shfaq të dhëna shembull (të shënuara si të tilla).
+- `index.html` – faqja (një skedar).
+- `server.js` – server i vogël Node.js: shërben faqen dhe thërret Electricity Maps me tokenin në server (`/api/power.php`). Ruan përgjigjen 10 minuta; nëse API bie, shfaq përgjigjen e fundit të mirë.
+- `api/power.php` – i njëjti proxy në PHP, për hosting të zakonshëm pa Node.js.
+- Faqja e rifreskon veten çdo 10 minuta. Pa përgjigje nga API, shfaq të dhëna shembull (të shënuara si të tilla).
 
-## Vendosja në Hostinger (Git)
+## Vendosja në Hostinger (Node.js nga GitHub)
 
-1. hPanel → **Advanced → Git**: shto `https://github.com/fxgashi/energjia-kosoves`, branch `main`, dosja `public_html` (ose një nëndosje). Për repo privat, shto Deploy Key-n që jep Hostinger te GitHub → Settings → Deploy keys.
-2. Me **File Manager**, krijo skedarin `energjia-config.php` **jashtë** `public_html` (në dosjen kryesore, një nivel më lart):
+1. Importo repository-n `fxgashi/energjia-kosoves` si aplikacion Node.js (full import, jo static).
+2. Cilësimet: Node 18 ose më i ri, komanda e nisjes `npm start`, entry file `server.js`.
+3. Te **Environment variables** shto `ELECTRICITYMAPS_TOKEN` me tokenin tënd.
+4. Deploy, pastaj hap `https://domeni-yt/api/power.php`: duhet të kthejë JSON.
 
-   ```php
-   <?php return ['token' => 'TOKENI_YT'];
-   ```
-3. Kliko **Deploy**. Për përditësime automatike, aktivizo **Auto Deployment** dhe shto webhook-un te GitHub.
-4. Kontrollo: `https://domeni-yt/api/power.php` duhet të kthejë JSON.
+### Alternativë: hosting PHP (pa Node)
+
+Vendose repository-n në `public_html` me Git dhe krijo `energjia-config.php` jashtë `public_html`:
+
+```php
+<?php return ['token' => 'TOKENI_YT'];
+```
 
 Tokeni nuk vendoset kurrë në repository.
 
