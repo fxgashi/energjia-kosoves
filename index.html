@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Energjia e Kosovës tani</title>
-<meta name="claude:search" content="Panel i animuar në shqip që tregon energjinë elektrike të Kosovës: hartë e vërtetë e Kosovës me centralet që pulsojnë dhe rrjedha rryme të lëvizshme me Shqipërinë, Serbinë, Maqedoninë e Veriut dhe Malin e Zi. Shifra që numërojnë, shirit i burimeve dhe shpjegime të thjeshta. Lexon JSON nga API e Electricity Maps.">
+<meta name="claude:search" content="Panel i animuar në shqip që tregon energjinë elektrike të Kosovës: hartë e vërtetë e Kosovës me centralet që pulsojnë dhe rrjedha rryme të lëvizshme me Shqipërinë, Serbinë, Maqedoninë e Veriut dhe Malin e Zi. Shifra që numërojnë, shirit i burimeve dhe shpjegime të thjeshta. Të dhënat vijnë nga Electricity Maps (ENTSO-E/KOSTT) dhe rifreskohen çdo 10 minuta.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -140,33 +140,17 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
 </section>
 
 <style>
-.cfg{padding:40px 0 50px;background:var(--deep)}
-details{background:rgba(255,255,255,.06);border-radius:16px;padding:16px 20px}
-summary{cursor:pointer;font-weight:700;min-height:32px}
-label{display:block;font-weight:600;margin:14px 0 6px}
-input,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.25);color:#fff}
-textarea{min-height:140px;font:14px/1.4 ui-monospace,monospace}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.btns .o{background:transparent;color:var(--gold);border:1.5px solid var(--gold)}
-#msg{margin-top:10px;font-size:14px;color:var(--cyan)}
+.cfg{padding:44px 0 56px;background:var(--deep)}
+.src{max-width:70ch;margin:0 0 12px;font-size:16px;color:var(--mute)}
+.src a{color:var(--cyan);text-underline-offset:3px}.src b{color:var(--gold)}
 </style>
 <section class="cfg">
   <div class="w">
-    <details>
-      <summary>Lidhe me të dhënat e tua nga Electricity Maps</summary>
-      <p class="m">Mënyra 1: thirre API-në (curl, Postman), kopjo përgjigjen JSON për zonën XK dhe ngjite këtu.</p>
-      <label for="js">Përgjigja JSON</label>
-      <textarea id="js" spellcheck="false" placeholder='{"zone":"XK","powerProductionBreakdown":{"coal":800,"wind":60}}'></textarea>
-      <div class="btns"><button id="go">Shfaq të dhënat</button><button class="o" id="demo">Kthehu te shembulli</button></div>
-      <p class="m" style="margin-top:22px">Mënyra 2: thirrje direkte. Funksionon kur faqja vendoset në serverin tënd (p.sh. Vercel); brenda Claude bllokohet. Mos e publiko tokenin.</p>
-      <label for="url">Adresa e API-së</label>
-      <input id="url" value="https://api.electricitymaps.com/v3/power-breakdown/latest?zone=XK">
-      <label for="tok">Token (auth-token)</label>
-      <input id="tok" type="password" autocomplete="off">
-      <div class="btns"><button id="live">Merr të dhënat tani</button></div>
-      <p id="msg" role="status"></p>
-    </details>
-    <p class="m" style="margin-top:16px">Burimi: Electricity Maps (të dhëna nga ENTSO-E/KOSTT). Kur shfaqet “Vlerësim”, shifrat janë llogaritur nga modelet e Electricity Maps, jo të matura. Shifrat zyrtare mujore: <a href="https://ask.rks-gov.net" style="color:var(--cyan)">Agjencia e Statistikave të Kosovës</a> (ask.rks-gov.net). Kufijtë: Natural Earth. Vendndodhjet e centraleve dhe linjave janë të përafërta.</p>
+    <h2 style="font-size:clamp(22px,3.4vw,30px);margin-bottom:12px">Nga vijnë këto të dhëna</h2>
+    <p class="src">Shifrat merren nga <a href="https://app.electricitymaps.com/zone/XK">Electricity Maps</a>, platformë ndërkombëtare për të dhënat e rrjeteve elektrike, e përdorur edhe nga Google, Cisco dhe Samsung. Për Kosovën, Electricity Maps i merr të dhënat nga <a href="https://transparency.entsoe.eu">ENTSO-E</a>, rrjeti evropian i operatorëve të sistemit, ku i raporton <a href="https://www.kostt.com">KOSTT</a>, operatori i rrjetit të Kosovës.</p>
+    <p class="src">Faqja rifreskohet çdo 10 minuta. Kur KOSTT nuk i ka publikuar ende të dhënat e matura, Electricity Maps i vlerëson me modele dhe faqja e shënon këtë si <b>“Vlerësim”</b>.</p>
+    <p class="src">Për shifrat zyrtare mujore (prodhimi, importi, eksporti), shiko raportet e <a href="https://ask.rks-gov.net">Agjencisë së Statistikave të Kosovës</a> dhe të <a href="https://www.ero-ks.org">Zyrës së Rregullatorit për Energji (ZRrE)</a>.</p>
+    <p class="m" style="margin-top:18px">Kufijtë në hartë: Natural Earth. Vendndodhjet e centraleve dhe linjave të rrjetit janë të përafërta.</p>
   </div>
 </section>
 
@@ -289,15 +273,9 @@ let io;function reveal(){
   els.forEach(e=>io.observe(e));
 }
 
-function load(d,s){try{draw(parse(d),s);$('msg').textContent=s?'':'U shfaqën të dhënat e tua.';return true}catch(err){$('msg').textContent='Gabim: '+err.message;return false}}
-$('go').addEventListener('click',()=>{let d;try{d=JSON.parse($('js').value)}catch{$('msg').textContent='JSON-i nuk është i vlefshëm.';return}if(load(d,false))try{localStorage.setItem('ks-json',$('js').value)}catch{}});
-$('demo').addEventListener('click',()=>{load(SAMPLE,true);try{localStorage.removeItem('ks-json')}catch{}});
-$('live').addEventListener('click',async()=>{$('msg').textContent='Duke marrë të dhënat…';
-  try{const r=await fetch($('url').value,{headers:{'auth-token':$('tok').value}});if(!r.ok)throw new Error('API ktheu '+r.status);const d=await r.json();$('js').value=JSON.stringify(d,null,2);load(d,false)}
-  catch(e){$('msg').textContent='Thirrja nuk kaloi. Brenda Claude bllokohet; vendose faqen në serverin tënd ose përdor Mënyrën 1. ('+e.message+')'}});
-let saved=null;try{saved=localStorage.getItem('ks-json')}catch{}
-if(saved){$('js').value=saved;try{load(JSON.parse(saved),false)}catch{load(SAMPLE,true)}}else load(SAMPLE,true);
-async function auto(){try{const r=await fetch('api/power.php',{cache:'no-store'});if(!r.ok||!(r.headers.get('content-type')||'').includes('json'))return false;const d=await r.json();if(load(d,false)){$('msg').textContent='';return true}}catch{}return false}
+function load(d,s){try{draw(parse(d),s);return true}catch(err){console.warn(err);return false}}
+load(SAMPLE,true);
+async function auto(){try{const r=await fetch('api/power.php',{cache:'no-store'});if(!r.ok||!(r.headers.get('content-type')||'').includes('json'))return false;const d=await r.json();if(load(d,false))return true}catch{}return false}
 auto().then(ok=>{if(ok)setInterval(auto,10*60*1000)});
 }
 </script>
