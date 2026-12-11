@@ -297,7 +297,7 @@ $('live').addEventListener('click',async()=>{$('msg').textContent='Duke marrë t
   catch(e){$('msg').textContent='Thirrja nuk kaloi. Brenda Claude bllokohet; vendose faqen në serverin tënd ose përdor Mënyrën 1. ('+e.message+')'}});
 let saved=null;try{saved=localStorage.getItem('ks-json')}catch{}
 if(saved){$('js').value=saved;try{load(JSON.parse(saved),false)}catch{load(SAMPLE,true)}}else load(SAMPLE,true);
-async function auto(){try{const r=await fetch('/api/power',{cache:'no-store'});if(!r.ok||!(r.headers.get('content-type')||'').includes('json'))return false;const d=await r.json();if(load(d,false)){$('msg').textContent='';return true}}catch{}return false}
+async function auto(){try{const r=await fetch('api/power.php',{cache:'no-store'});if(!r.ok||!(r.headers.get('content-type')||'').includes('json'))return false;const d=await r.json();if(load(d,false)){$('msg').textContent='';return true}}catch{}return false}
 auto().then(ok=>{if(ok)setInterval(auto,10*60*1000)});
 }
 </script>
