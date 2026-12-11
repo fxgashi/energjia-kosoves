@@ -138,6 +138,37 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
 
 
 
+
+<style>
+.out{background:var(--deep);padding:36px 0}
+.outc{display:grid;grid-template-columns:minmax(0,1.3fr) auto;gap:22px;align-items:center;background:linear-gradient(120deg,rgba(245,197,66,.14),rgba(111,227,255,.08));border:1px solid rgba(245,197,66,.4);border-radius:20px;padding:24px}
+@media(max-width:700px){.outc{grid-template-columns:minmax(0,1fr)}}
+.outc h2{font-size:clamp(24px,3.6vw,34px)}
+.outc ol{margin:12px 0 0;padding-left:20px;color:var(--mute);font-size:15px;line-height:1.6}
+.outc ol b{color:#fff}
+.obtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 26px;border-radius:999px;background:var(--gold);color:#14307a;font:800 18px Archivo,sans-serif;text-decoration:none;white-space:nowrap;box-shadow:0 8px 24px rgba(245,197,66,.25)}
+.obtn:hover,.obtn:focus-visible{filter:brightness(1.05)}
+.outc .m{margin:10px 0 0}
+</style>
+<section class="out" id="orari">
+  <div class="w">
+    <div class="outc">
+      <div>
+        <h2>Orari i ndërprerjeve</h2>
+        <p class="src" style="margin:8px 0 0">KEDS publikon çdo ditë ndërprerjet e planifikuara të rrymës për punime në rrjet: ku, dhe prej cilës orë deri në cilën.</p>
+        <ol>
+          <li>Hapni faqen zyrtare të KEDS me butonin.</li>
+          <li>Shkruani <b>numrin e konsumatorit</b> (gjendet në faturën e rrymës).</li>
+          <li>Shihni nëse ka ndërprerje për adresën tuaj dhe në cilat orë.</li>
+        </ol>
+      </div>
+      <div>
+        <a class="obtn" href="https://outage.keds-energy.com" rel="noopener">Shiko orarin te KEDS <span aria-hidden="true">→</span></a>
+        <p class="m">Burimi: KEDS. Faqja hapet te KEDS; rryma.live nuk e sheh dhe nuk e ruan numrin tuaj.</p>
+      </div>
+    </div>
+  </div>
+</section>
 <style>
 .pw{background:var(--deep);padding:40px 0 30px}
 #tabBar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;border-bottom:1px solid var(--line)}
