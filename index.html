@@ -298,7 +298,7 @@ function draw(x,isSample){
   $('head').innerHTML=coal/P0>.5?`Kosova po ndizet me <em>thëngjill</em>`:`Burimi kryesor tani: <em>${esc(NAMES[top[0]].toLowerCase())}</em>`;
   $('sub').textContent=`${pc(coal)}% e rrymës që prodhojmë vjen nga centralet Kosova A dhe B. ${I>E?`Mungesën prej ${fmt(I-E)} MW e marrim nga fqinjët.`:E>I?`Tepricën prej ${fmt(E-I)} MW ua shesim fqinjëve.`:'Jemi në ekuilibër me fqinjët.'}`;
   const SP=(x.src&&x.src.production)||'Electricity Maps';const bf=(x.src&&x.src.productionByFuel)||{};
-  $('badge').textContent=isSample?'Të dhëna shembull':(x.est&&bf.coal!=='ENTSO-E/KOSTT'?'Vlerësim · ':'Të dhëna të matura · ')+SP+(x.t?' · '+new Date(x.t).toLocaleString('sq-AL',{dateStyle:'medium',timeStyle:'short'}):'');
+  $('badge').textContent=isSample?'Të dhëna shembull':(x.est&&bf.coal!=='ENTSO-E/KOSTT'?'Vlerësim · ':'Të dhëna të matura · ')+SP+(x.t?' · ora '+(d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+', '+d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear())(new Date(x.t)):'');
   $('estN').hidden=!x.est||isSample;
   if(x.est&&bf.coal==='ENTSO-E/KOSTT')$('estN').textContent='Thëngjilli, konsumi dhe rrjedhat janë të matura nga KOSTT. Era, dielli dhe uji janë vlerësim i Electricity Maps.';
   count($('bigN'),C);count($('fProd'),P0);count($('fCoal'),pc(coal),'%');count($('fRen'),pc(ren),'%');
@@ -358,10 +358,20 @@ let io;function reveal(){
 }
 
 function load(d,s){try{draw(parse(d),s);return true}catch(err){console.warn(err);return false}}
-load(SAMPLE,true);
-async function get(u){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok||!(r.headers.get('content-type')||'').includes('json'))return null;return await r.json()}catch{return null}}
+const DEMO=location.protocol==='file:'||/claude|localhost|127\.0\.0\.1/.test(location.hostname);
+let lastErr='';
+async function get(u){try{const r=await fetch(u,{cache:'no-store'});const ct=r.headers.get('content-type')||'';if(!ct.includes('json')){lastErr=u+': '+r.status;return null}const j=await r.json();if(!r.ok||j.error){lastErr=j.error||(u+': '+r.status);return null}return j}catch(e){lastErr=String(e.message||e);return null}}
 async function auto(){for(const u of['api/data','api/power.php']){const d=await get(u);if(d&&load(d,false))return true}return false}
-auto().then(ok=>{if(ok)setInterval(auto,10*60*1000)});
+if(DEMO){load(SAMPLE,true);auto()}
+else{
+  $('badge').textContent='Duke ngarkuar të dhënat…';$('head').innerHTML='Duke lexuar rrjetin e Kosovës…';$('sub').textContent='';
+  document.querySelectorAll('.stats,.mixs,.say,#priceS,#offS').forEach(s=>s.style.display='none');
+  auto().then(ok=>{
+    if(ok){document.querySelectorAll('.stats,.mixs,.say').forEach(s=>s.style.display='');}
+    else{$('badge').textContent='Të dhënat nuk u ngarkuan';$('head').innerHTML='Të dhënat nuk janë në dispozicion tani';$('sub').textContent='Provoni përsëri pas pak minutash. Arsyeja teknike: '+lastErr;$('bigN').textContent='–'}
+  });
+  setInterval(auto,10*60*1000);
+}
 }
 </script>
 <style>@keyframes show{to{opacity:1}}@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.8)}to{opacity:1;transform:none}}</style>
