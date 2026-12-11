@@ -202,6 +202,22 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
   </div>
 </section>
 
+<style>
+.ra{background:#081638;padding:26px 0 calc(26px + env(safe-area-inset-bottom));text-align:center}
+.ra a{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:600 15px Inter,sans-serif;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.18);transition:border-color .3s,background .3s}
+.ra a:hover,.ra a:focus-visible{border-color:var(--gold);background:rgba(245,197,66,.08)}
+.ra svg{width:22px;height:22px;flex:none}
+.ra b{font-family:Archivo,sans-serif;font-weight:800;letter-spacing:.01em}
+.ra p{margin:10px 0 0;font-size:12px;color:var(--mute)}
+</style>
+<footer class="ra">
+  <a href="https://www.rose-apple.com" rel="noopener">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-1.6-1.3-5.5-1.6-6.6 2.2-1 3.6 1.6 9.8 4.4 10.6 1 .3 1.6-.4 2.2-.4s1.2.7 2.2.4c2.8-.8 5.4-7 4.4-10.6C17.5 5.4 13.6 5.7 12 7z" fill="#e5475e"/><path d="M12 7c0-2 1-3.6 3-4.4" stroke="#7ed27e" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+    <span>Powered by <b>Rose Apple</b></span>
+  </a>
+  <p>rryma.live · <a href="https://www.rose-apple.com" style="all:unset;cursor:pointer;color:var(--cyan)">www.rose-apple.com</a></p>
+</footer>
+
 <script>
 {
 const PT={"Prishtina": [463.9, 345.8], "Prizren": [362, 491.3], "Peja": [254.4, 347.1], "Mitrovica": [392.3, 271.7], "Gjilan": [536.2, 410.3], "Gjakova": [288.5, 437.4], "Ferizaj": [461.3, 440.7], "kA": [445, 341.9], "kB": [432.6, 350.7], "ujman": [333.6, 259], "kitka": [577, 388.9], "bajgora": [429.1, 236.2], "bAL": [319.3, 505.2], "bRS": [495.9, 236.2], "bMK": [495.9, 508.4], "bME": [204.8, 324.1], "lAL": [173.8, 607.9], "lRS": [555.5, 128.2], "lMK": [555.5, 582.3], "lME": [149.9, 236.2]};
