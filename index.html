@@ -364,7 +364,7 @@ sq:{
  headCoal:'Kosova po ndizet me <em>thëngjill</em>',headMain:f=>`Burimi kryesor tani: <em>${f}</em>`,
  sub:(c,I,E)=>`${c}% e rrymës që prodhojmë vjen nga centralet Kosova A dhe B. `+(I>E?`Mungesën prej ${fmt(I-E)} MW e marrim nga fqinjët.`:E>I?`Tepricën prej ${fmt(E-I)} MW ua shesim fqinjëve.`:'Jemi në ekuilibër me fqinjët.'),
  sample:'Të dhëna shembull',est:'Vlerësim',measured:'Të dhëna të matura',hour:'ora',
- estAll:'Kujdes: këto shifra janë vlerësim. KOSTT nuk i ka publikuar ende të dhënat e matura për këtë orë.',
+ estAll:'Kujdes: këto shifra janë vlerësim. KOSTT nuk i ka publikuar ende të dhënat e matura për këtë orë.',lagN:h=>`Shifrat e tanishme janë nga Electricity Maps (pjesërisht vlerësim). Të dhënat e matura të KOSTT janë publikuar deri në orën ${h}; KOSTT i publikon me disa orë vonesë.`,
  estPart:'Thëngjilli, konsumi dhe rrjedhat janë të matura nga KOSTT. Era, dielli dhe uji janë vlerësim i Electricity Maps.',
  netImp:'MW import neto (blejmë)',netExp:'MW eksport neto (shesim)',src:'Burimi',src2:'burimi',
  in:'hyn',out:'del',none:'pa shkëmbim',wind:'erë',
@@ -396,7 +396,7 @@ en:{
  headCoal:'Kosovo runs on <em>coal</em>',headMain:f=>`Main source now: <em>${f}</em>`,
  sub:(c,I,E)=>`${c}% of the electricity we produce comes from the Kosova A and B plants. `+(I>E?`The shortfall of ${fmt(I-E)} MW comes from our neighbours.`:E>I?`We sell the surplus of ${fmt(E-I)} MW to our neighbours.`:'We are balanced with our neighbours.'),
  sample:'Sample data',est:'Estimate',measured:'Measured data',hour:'at',
- estAll:'Note: these figures are estimates. KOSTT has not yet published measured data for this hour.',
+ estAll:'Note: these figures are estimates. KOSTT has not yet published measured data for this hour.',lagN:h=>`Current figures are from Electricity Maps (partly estimated). KOSTT’s measured data is published up to ${h}; KOSTT publishes it a few hours late.`,
  estPart:'Coal, consumption and flows are measured by KOSTT. Wind, sun and water are Electricity Maps estimates.',
  netImp:'MW net import (we buy)',netExp:'MW net export (we sell)',src:'Source',src2:'source',
  in:'in',out:'out',none:'no exchange',wind:'wind',
@@ -428,7 +428,7 @@ de:{
  headCoal:'Der Kosovo läuft mit <em>Kohle</em>',headMain:f=>`Hauptquelle jetzt: <em>${f}</em>`,
  sub:(c,I,E)=>`${c} % unseres Stroms kommt aus den Kraftwerken Kosova A und B. `+(I>E?`Die fehlenden ${fmt(I-E)} MW kommen von den Nachbarn.`:E>I?`Den Überschuss von ${fmt(E-I)} MW verkaufen wir an die Nachbarn.`:'Wir sind mit den Nachbarn ausgeglichen.'),
  sample:'Beispieldaten',est:'Schätzung',measured:'Gemessene Daten',hour:'um',
- estAll:'Hinweis: Diese Zahlen sind Schätzungen. KOSTT hat für diese Stunde noch keine Messdaten veröffentlicht.',
+ estAll:'Hinweis: Diese Zahlen sind Schätzungen. KOSTT hat für diese Stunde noch keine Messdaten veröffentlicht.',lagN:h=>`Aktuelle Zahlen stammen von Electricity Maps (teilweise geschätzt). Die Messdaten von KOSTT liegen bis ${h} Uhr vor; KOSTT veröffentlicht sie mit einigen Stunden Verzögerung.`,
  estPart:'Kohle, Verbrauch und Flüsse sind von KOSTT gemessen. Wind, Sonne und Wasser sind Schätzungen von Electricity Maps.',
  netImp:'MW Nettoimport (wir kaufen)',netExp:'MW Nettoexport (wir verkaufen)',src:'Quelle',src2:'Quelle',
  in:'rein',out:'raus',none:'kein Austausch',wind:'Wind',
@@ -493,7 +493,7 @@ function nums(x){const r={};if(!x)return r;for(const[k,v]of Object.entries(x)){c
 const FUELS=Object.keys(I18N.sq.fuel);
 function parse(d){
   if(d&&d.production&&d.sources){const c=o=>{const r={};for(const[k,v]of Object.entries(o||{}))if(typeof v==='number'&&v>=0&&FUELS.includes(k))r[k]=v;return r};
-    return{prod:c(d.production),imp:nums(d.imports),exp:nums(d.exports),t:d.time||'',est:!!d.estimated,cons:typeof d.consumption==='number'?d.consumption:null,src:d.sources,check:d.check,price:d.price,official:d.official,day:d.day||[],clean:d.clean}}
+    return{prod:c(d.production),imp:nums(d.imports),exp:nums(d.exports),t:d.time||'',measuredTime:d.measuredTime||null,est:!!d.estimated,cons:typeof d.consumption==='number'?d.consumption:null,src:d.sources,check:d.check,price:d.price,official:d.official,day:d.day||[],clean:d.clean}}
   let prod=nums(find(d,['powerProductionBreakdown','productionBreakdown','production']));
   for(const k of Object.keys(prod))if(!FUELS.includes(k)||prod[k]<0)delete prod[k];
   if(!Object.keys(prod).length)throw new Error('no production data');
@@ -555,7 +555,9 @@ function draw(x,isSample){
   const SP=(x.src&&x.src.production)||'Electricity Maps',bf=(x.src&&x.src.productionByFuel)||{};
   const dt=x.t?new Date(x.t):null;
   $('badge').textContent=isSample?T('sample'):(x.est&&bf.coal!=='ENTSO-E/KOSTT'?T('est'):T('measured'))+(dt?` · ${T('hour')} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}, ${dt.getDate()}.${dt.getMonth()+1}`:'');
-  $('estN').hidden=!x.est||isSample||bf.coal==='ENTSO-E/KOSTT';$('estN').textContent=bf.coal==='ENTSO-E/KOSTT'?T('estPart'):T('estAll');
+  const mt=x.measuredTime&&new Date(x.measuredTime),lag=mt&&dt&&(dt-mt)>90*60e3;
+  $('estN').hidden=isSample||!(lag||(x.est&&bf.coal!=='ENTSO-E/KOSTT'));
+  $('estN').textContent=lag?T('lagN')(String(mt.getHours()).padStart(2,'0')+':00'):T('estAll');
   count($('bigN'),C);count($('fProd'),P0);count($('fCoal'),pc(coal),'%');count($('fRen'),pc(ren),'%');
   $('fNet').dataset.v=0;count($('fNet'),Math.abs(I-E),I>=E?' ↓':' ↑');
   $('fNetL').textContent=I>=E?T('netImp'):T('netExp');
@@ -575,7 +577,7 @@ function extras(x,isSample,SP){
   $('sCons').textContent='';
   const fu=[...new Set(Object.values(s.flows||{}))];
   $('sFlow').textContent=isSample||!fu.length?'':T('src')+': '+fu.join(' + ');
-  const k=x.check;$('chk').innerHTML=k?T('chk')(esc(T('coalW')),k.entsoe,k.electricitymaps,esc(k.diffPct)):'';
+  const k=x.check;$('chk').innerHTML=k?T('chk')(esc(T('coalW'))+(k.entsoeTime?' · KOSTT '+hh(new Date(k.entsoeTime)):''),k.entsoe,k.electricitymaps,esc(k.diffPct)):'';
   // price + alerts
   const pr=x.price;$('priceS').hidden=!pr;
   const al=[$('pAlert'),$('pAlert2')];al.forEach(a=>{a.hidden=true;a.className='alert'});

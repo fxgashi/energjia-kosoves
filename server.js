@@ -196,8 +196,12 @@ async function build() {
     fromEMHistory().catch(() => null)
   ]);
   const official = (() => { try { return JSON.parse(read('data/official.json')); } catch (e) { return null; } })();
-  const ecOk = sum(ec.production) > 0;
+  const ecHas = sum(ec.production) > 0;
   const emOk = em && em.production && sum(em.production) > 0;
+  // KOSTT's measured data leads only while it is recent; otherwise the fresher Electricity Maps figures lead
+  const ecAge = ec.time ? Date.now() - Date.parse(ec.time) : Infinity;
+  const emTime = em && em.time ? Date.parse(em.time) : 0;
+  const ecOk = ecHas && (ecAge < 2 * 3600e3 || !emOk || emTime <= Date.parse(ec.time));
   if (!ecOk && !emOk) throw new Error('Asnjë burim nuk u përgjigj: ' + [ec.error].concat(ec.errors || [], [em.error]).filter(Boolean).join('; '));
 
   // Production: measured ENTSO-E/KOSTT values (via Energy-Charts) first; fuels it does not report come from Electricity Maps
@@ -209,7 +213,7 @@ async function build() {
   // Flows: Energy-Charts (all four neighbours) first, Electricity Maps otherwise
   const imports = {}, exports = {}, flowSource = {};
   ['AL', 'MK', 'ME', 'RS'].forEach(c => {
-    if (c in ec.imports) { imports[c] = ec.imports[c]; exports[c] = ec.exports[c]; flowSource[c] = 'ENTSO-E/KOSTT'; }
+    if (ecOk && c in ec.imports) { imports[c] = ec.imports[c]; exports[c] = ec.exports[c]; flowSource[c] = 'ENTSO-E/KOSTT'; }
     else if (emOk && (c in em.imports || c in em.exports)) {
       const n = (em.imports[c] || 0) - (em.exports[c] || 0);
       imports[c] = Math.max(0, n); exports[c] = Math.max(0, -n); flowSource[c] = 'Electricity Maps';
@@ -217,19 +221,20 @@ async function build() {
   });
 
   let consumption, consSource;
-  if (ec.consumption != null) { consumption = ec.consumption; consSource = 'ENTSO-E/KOSTT'; }
+  if (ecOk && ec.consumption != null) { consumption = ec.consumption; consSource = 'ENTSO-E/KOSTT'; }
   else if (emOk && em.consumption != null) { consumption = em.consumption; consSource = 'Electricity Maps'; }
   else { consumption = sum(production) + sum(imports) - sum(exports); consSource = 'llogaritur'; }
 
   // Double check: coal (the biggest source) as reported by both
   let check = null;
-  if (ecOk && emOk && ec.production.coal && em.production.coal) {
+  if (ecHas && emOk && ec.production.coal && em.production.coal) {
     const a = ec.production.coal, b = em.production.coal;
-    check = { label: 'Thëngjilli', entsoe: a, electricitymaps: b, diffPct: Math.round(Math.abs(a - b) / Math.max(a, b) * 1000) / 10 };
+    check = { label: 'Thëngjilli', entsoeTime: ec.time, entsoe: a, electricitymaps: b, diffPct: Math.round(Math.abs(a - b) / Math.max(a, b) * 1000) / 10 };
   }
   return {
     updated: new Date().toISOString(),
     time: ecOk ? ec.time : em.time,
+    measuredTime: ecHas ? ec.time : null,
     production, imports, exports, consumption,
     estimated: used.indexOf('Electricity Maps') >= 0 && !!(em && em.estimated),
     sources: { production: used.join(' + '), productionByFuel: prodSource, consumption: consSource, flows: flowSource },
