@@ -235,6 +235,7 @@ async function build() {
     updated: new Date().toISOString(),
     time: ecOk ? ec.time : em.time,
     measuredTime: ecHas ? ec.time : null,
+    sourceTimes: { kostt: ec.time || null, electricitymaps: (em && em.time) || null, alpex: px && !px.error ? px.date : null },
     production, imports, exports, consumption,
     estimated: used.indexOf('Electricity Maps') >= 0 && !!(em && em.estimated),
     sources: { production: used.join(' + '), productionByFuel: prodSource, consumption: consSource, flows: flowSource },
