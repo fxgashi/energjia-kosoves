@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Energjia e Kosovës tani</title>
-<meta name="claude:search" content="Panel i animuar në shqip që tregon energjinë elektrike të Kosovës: hartë e vërtetë e Kosovës me centralet që pulsojnë dhe rrjedha rryme të lëvizshme me Shqipërinë, Serbinë, Maqedoninë e Veriut dhe Malin e Zi. Shifra që numërojnë, shirit i burimeve dhe shpjegime të thjeshta. Kombinon ENTSO-E (KOSTT), Electricity Maps, çmimin e bursës ALPEX dhe shifrat zyrtare të Agjencisë së Statistikave.">
+<meta name="claude:search" content="Panel i animuar në shqip që tregon energjinë elektrike të Kosovës: hartë e vërtetë e Kosovës me centralet që pulsojnë dhe rrjedha rryme të lëvizshme me Shqipërinë, Serbinë, Maqedoninë e Veriut dhe Malin e Zi. Shifra që numërojnë, shirit i burimeve dhe shpjegime të thjeshta. Kombinon të dhënat e KOSTT nga ENTSO-E (përmes Energy-Charts), Electricity Maps, çmimin e bursës ALPEX dhe shifrat zyrtare të Agjencisë së Statistikave.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -192,8 +192,8 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
 <section class="cfg">
   <div class="w">
     <h2 style="font-size:clamp(22px,3.4vw,30px);margin-bottom:12px">Nga vijnë këto të dhëna</h2>
-    <p class="src"><b>1. ENTSO-E (burimi kryesor).</b> Platforma zyrtare evropiane e transparencës, ku <a href="https://www.kostt.com">KOSTT</a> raporton prodhimin sipas burimit, konsumin dhe rrjedhat me Shqipërinë, Maqedoninë e Veriut dhe Malin e Zi. <a href="https://transparency.entsoe.eu">transparency.entsoe.eu</a></p>
-    <p class="src"><b>2. Electricity Maps (rezervë).</b> Përdoret kur ENTSO-E vonohet, dhe për rrjedhat me Serbinë. Kur të dhënat e matura mungojnë, i vlerëson me modele dhe faqja e shënon këtë si “Vlerësim”. <a href="https://app.electricitymaps.com/zone/XK">electricitymaps.com</a></p>
+    <p class="src"><b>1. ENTSO-E / KOSTT (burimi kryesor).</b> <a href="https://www.kostt.com">KOSTT</a>, operatori i rrjetit të Kosovës, raporton çdo orë në platformën zyrtare evropiane <a href="https://transparency.entsoe.eu">ENTSO-E</a> prodhimin e termocentraleve, konsumin dhe rrjedhat me Shqipërinë, Serbinë, Maqedoninë e Veriut dhe Malin e Zi. Këto të dhëna i marrim nga <a href="https://www.energy-charts.info">Energy-Charts</a> i Institutit Fraunhofer ISE (Gjermani).</p>
+    <p class="src"><b>2. Electricity Maps.</b> Jep prodhimin nga era, dielli dhe uji, dhe zëvendëson ENTSO-E kur ai vonohet. Kur të dhënat e matura mungojnë, i vlerëson me modele dhe faqja e shënon këtë si “Vlerësim”. <a href="https://app.electricitymaps.com/zone/XK">electricitymaps.com</a></p>
     <p class="src"><b>3. ALPEX.</b> Bursa e energjisë Shqipëri–Kosovë, në pronësi të OST dhe KOSTT. Prej saj merret çmimi për zonën e Kosovës. <a href="https://alpex.al/market-results/">alpex.al</a></p>
     <p class="src"><b>4. Agjencia e Statistikave të Kosovës.</b> Shifrat zyrtare mujore me të cilat krahasohen të dhënat e drejtpërdrejta. <a href="https://ask.rks-gov.net/Themes/Energy">ask.rks-gov.net</a></p>
     <p class="src" id="chk"></p>
@@ -297,9 +297,10 @@ function draw(x,isSample){
   const pc=v=>P0?Math.round(v/P0*100):0,top=prod[0];
   $('head').innerHTML=coal/P0>.5?`Kosova po ndizet me <em>thëngjill</em>`:`Burimi kryesor tani: <em>${esc(NAMES[top[0]].toLowerCase())}</em>`;
   $('sub').textContent=`${pc(coal)}% e rrymës që prodhojmë vjen nga centralet Kosova A dhe B. ${I>E?`Mungesën prej ${fmt(I-E)} MW e marrim nga fqinjët.`:E>I?`Tepricën prej ${fmt(E-I)} MW ua shesim fqinjëve.`:'Jemi në ekuilibër me fqinjët.'}`;
-  const SP=(x.src&&x.src.production)||'Electricity Maps';
-  $('badge').textContent=isSample?'Të dhëna shembull':(x.est?'Vlerësim · ':'Të dhëna të matura · ')+SP+(x.t?' · '+new Date(x.t).toLocaleString('sq-AL',{dateStyle:'medium',timeStyle:'short'}):'');
+  const SP=(x.src&&x.src.production)||'Electricity Maps';const bf=(x.src&&x.src.productionByFuel)||{};
+  $('badge').textContent=isSample?'Të dhëna shembull':(x.est&&bf.coal!=='ENTSO-E/KOSTT'?'Vlerësim · ':'Të dhëna të matura · ')+SP+(x.t?' · '+new Date(x.t).toLocaleString('sq-AL',{dateStyle:'medium',timeStyle:'short'}):'');
   $('estN').hidden=!x.est||isSample;
+  if(x.est&&bf.coal==='ENTSO-E/KOSTT')$('estN').textContent='Thëngjilli, konsumi dhe rrjedhat janë të matura nga KOSTT. Era, dielli dhe uji janë vlerësim i Electricity Maps.';
   count($('bigN'),C);count($('fProd'),P0);count($('fCoal'),pc(coal),'%');count($('fRen'),pc(ren),'%');
   $('fNet').dataset.v=0;count($('fNet'),Math.abs(I-E),I>=E?' ↓':' ↑');
   $('fNetL').textContent=I>=E?'MW import neto (blejmë)':'MW eksport neto (shesim)';
@@ -326,7 +327,7 @@ function extras(x,isSample,SP,C){
   $('sFlow').textContent=isSample||!fu.length?'':'Burimi: '+fu.join(' + ');
   // cross-check between sources
   const k=x.check;
-  $('chk').innerHTML=k?`<b>Kontroll i dyfishtë tani:</b> ENTSO-E ${fmt(k.entsoe)} MW · Electricity Maps ${fmt(k.electricitymaps)} MW · diferencë ${esc(k.diffPct)}% ${k.diffPct<=10?'(përputhen)':'(dallim i madh, shifrat duhen marrë me rezervë)'}`:'';
+  $('chk').innerHTML=k?`<b>Kontroll i dyfishtë (${esc(k.label||'prodhimi')}):</b> ENTSO-E/KOSTT ${fmt(k.entsoe)} MW · Electricity Maps ${fmt(k.electricitymaps)} MW · diferencë ${esc(k.diffPct)}% ${k.diffPct<=10?'(përputhen)':'(dallim i madh, shifrat duhen marrë me rezervë)'}`:'';
   // price
   const pr=x.price;$('priceS').hidden=!pr;
   if(pr){

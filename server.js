@@ -1,12 +1,11 @@
 // rryma.live – data engine.
 // Combines several credible sources into one answer at /api/data:
-//   1. ENTSO-E Transparency Platform (official, reported by KOSTT)  – generation per type, load, cross-border flows
-//   2. Electricity Maps                                            – fallback + Serbia border + estimates
+//   1. Energy-Charts (Fraunhofer ISE)  – ENTSO-E data reported by KOSTT: lignite, load, flows with all 4 neighbours (free, no key)
+//   2. Electricity Maps                 – wind, solar, hydro, and fallback when Energy-Charts is late
 //   3. ALPEX (Albania–Kosovo power exchange)                       – day-ahead price for the Kosovo zone
 //   4. Kosovo Agency of Statistics (official monthly)               – data/official.json, updated by hand each month
 // Environment variables (Hostinger → Node.js app → Environment variables):
 //   ELECTRICITYMAPS_TOKEN   required for Electricity Maps
-//   ENTSOE_TOKEN            optional; when set, official ENTSO-E data is used first
 // CommonJS, no dependencies, Node 14+.
 const http = require('http');
 const https = require('https');
@@ -15,10 +14,7 @@ const path = require('path');
 
 const PORT = process.env.PORT || 3000;
 const TTL = 10 * 60 * 1000;
-const XK = '10Y1001C--00100H';
-const NEIGHBOURS = { AL: '10YAL-KESH-----5', MK: '10YMK-MEPSO----8', ME: '10YCS-CG-TSO---S' }; // ENTSO-E borders of Kosovo
 const EM_URL = process.env.ELECTRICITYMAPS_URL || 'https://api.electricitymaps.com/v3/power-breakdown/latest?zone=XK';
-const PSR = { B01: 'biomass', B02: 'coal', B03: 'coal', B05: 'coal', B08: 'coal', B04: 'gas', B06: 'oil', B07: 'oil', B09: 'geothermal', B10: 'hydro', B11: 'hydro', B12: 'hydro', B14: 'nuclear', B16: 'solar', B17: 'biomass', B18: 'wind', B19: 'wind', B13: 'unknown', B15: 'unknown', B20: 'unknown' };
 
 const read = f => { try { return fs.readFileSync(path.join(__dirname, f)); } catch (e) { return null; } };
 const page = read('index.html') || Buffer.from('index.html mungon');
@@ -42,71 +38,61 @@ function get(url, headers, depth) {
   });
 }
 
-// ---------- 1. ENTSO-E ----------
-const pad = n => String(n).padStart(2, '0');
-const ymdhm = d => d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + pad(d.getUTCHours()) + '00';
-const tag = (s, t) => { const m = s.match(new RegExp('<' + t + '>([^<]*)</' + t + '>')); return m ? m[1] : null; };
-const RES = { PT15M: 15, PT30M: 30, PT60M: 60 };
-
-function parseSeries(xml) {
-  return xml.split('<TimeSeries>').slice(1).map(ts => {
-    const points = [];
-    ts.split('<Period>').slice(1).forEach(p => {
-      const start = Date.parse(tag(p, 'start'));
-      const step = (RES[tag(p, 'resolution')] || 60) * 60000;
-      const re = /<Point>\s*<position>(\d+)<\/position>\s*<quantity>([-\d.]+)<\/quantity>/g;
-      let m;
-      while ((m = re.exec(p))) points.push({ t: start + (m[1] - 1) * step, q: parseFloat(m[2]) });
-    });
-    points.sort((a, b) => a.t - b.t);
-    return { psr: tag(ts, 'psrType'), consumption: /outBiddingZone_Domain\.mRID/.test(ts) && !/inBiddingZone_Domain\.mRID/.test(ts), points };
-  });
+// ---------- 1. Energy-Charts (Fraunhofer ISE) – ENTSO-E/KOSTT data, free, no key ----------
+const EC = 'https://api.energy-charts.info';
+function ecFuel(name) {
+  const n = name.toLowerCase();
+  if (/lignite|hard coal|coal/.test(n)) return 'coal';
+  if (/hydro/.test(n)) return 'hydro';
+  if (/wind/.test(n)) return 'wind';
+  if (/solar/.test(n)) return 'solar';
+  if (/gas/.test(n)) return 'gas';
+  if (/oil/.test(n)) return 'oil';
+  if (/biomass|waste/.test(n)) return 'biomass';
+  return null; // load, residual load, trading, renewable share … are not production
 }
-const valueAt = (pts, t) => { let v = null; for (const p of pts) { if (p.t <= t) v = p.q; else break; } return v; };
+// last index where the series has a number
+const lastIdx = arrs => { let i = -1; arrs.forEach(a => { for (let k = (a || []).length - 1; k >= 0; k--) if (typeof a[k] === 'number') { if (k > i) i = k; break; } }); return i; };
 
-async function entsoe(params) {
-  const now = new Date(), start = new Date(now.getTime() - 8 * 3600e3), end = new Date(now.getTime() + 3600e3);
-  const q = Object.assign({ securityToken: process.env.ENTSOE_TOKEN, periodStart: ymdhm(start), periodEnd: ymdhm(end) }, params);
-  const url = 'https://web-api.tp.entsoe.eu/api?' + Object.keys(q).map(k => k + '=' + encodeURIComponent(q[k])).join('&');
-  const r = await get(url);
-  if (r.status !== 200 || r.body.indexOf('<TimeSeries>') < 0) throw new Error('ENTSO-E ' + params.documentType + ' ' + r.status + ' ' + (tag(r.body, 'text') || ''));
-  return parseSeries(r.body);
-}
-
-async function fromEntsoe() {
-  if (!process.env.ENTSOE_TOKEN) return { error: 'ENTSOE_TOKEN mungon' };
-  const out = { production: null, consumption: null, imports: {}, exports: {}, time: null, errors: [] };
+async function fromEnergyCharts() {
+  const out = { production: {}, consumption: null, imports: {}, exports: {}, time: null, errors: [] };
   const now = Date.now();
-  // Generation per type
   try {
-    const series = (await entsoe({ documentType: 'A75', processType: 'A16', in_Domain: XK })).filter(s => !s.consumption);
+    const r = await get(EC + '/public_power?country=xk');
+    const d = JSON.parse(r.body);
+    const types = d.production_types || [];
     let tmax = 0;
-    series.forEach(s => s.points.forEach(p => { if (p.t <= now && p.t > tmax) tmax = p.t; }));
-    if (tmax && now - tmax < 3 * 3600e3) {
-      const prod = {};
-      series.forEach(s => { const v = valueAt(s.points, tmax); const f = PSR[s.psr] || 'unknown'; if (v != null) prod[f] = (prod[f] || 0) + v; });
-      out.production = prod; out.time = new Date(tmax).toISOString();
-    } else out.errors.push('gjenerimi i vonuar');
-  } catch (e) { out.errors.push(e.message); }
-  // Actual total load
+    types.forEach(x => {
+      const k = lastIdx([x.data]);
+      const ts = k >= 0 && d.unix_seconds[k] * 1000;
+      if (!ts || now - ts > 8 * 3600e3) return; // each series uses its own latest fresh value
+      const v = x.data[k];
+      if (ts > tmax) tmax = ts;
+      if (/^load$/i.test(x.name)) out.consumption = v;
+      const f = ecFuel(x.name);
+      if (f && v >= 0) out.production[f] = (out.production[f] || 0) + v;
+    });
+    if (tmax) { out.time = new Date(tmax).toISOString();
+    } else out.errors.push('Energy-Charts: prodhimi i vonuar');
+  } catch (e) { out.errors.push('Energy-Charts prodhimi: ' + e.message); }
   try {
-    const s = (await entsoe({ documentType: 'A65', processType: 'A16', outBiddingZone_Domain: XK }))[0];
-    const last = s && s.points.filter(p => p.t <= now).pop();
-    if (last && now - last.t < 3 * 3600e3) out.consumption = last.q;
-  } catch (e) { out.errors.push(e.message); }
-  // Physical flows per border (in = into Kosovo)
-  await Promise.all(Object.keys(NEIGHBOURS).map(async c => {
-    try {
-      const [inn, outt] = await Promise.all([
-        entsoe({ documentType: 'A11', in_Domain: XK, out_Domain: NEIGHBOURS[c] }),
-        entsoe({ documentType: 'A11', in_Domain: NEIGHBOURS[c], out_Domain: XK })
-      ]);
-      const lastOf = arr => { const p = arr[0] && arr[0].points.filter(x => x.t <= now).pop(); return p && now - p.t < 3 * 3600e3 ? p.q : null; };
-      const i = lastOf(inn), e = lastOf(outt);
-      if (i != null) out.imports[c] = i;
-      if (e != null) out.exports[c] = e;
-    } catch (err) { out.errors.push(c + ': ' + err.message); }
-  }));
+    const r = await get(EC + '/cbpf?country=xk');
+    const d = JSON.parse(r.body);
+    const cs = (d.countries || []).filter(c => c.name !== 'sum');
+    const i = lastIdx(cs.map(c => c.data));
+    const ts = d.unix_seconds && d.unix_seconds[i] * 1000;
+    const CODE = { Albania: 'AL', 'North Macedonia': 'MK', Montenegro: 'ME', Serbia: 'RS' };
+    if (i >= 0 && ts && now - ts < 8 * 3600e3) {
+      cs.forEach(c => {
+        const code = CODE[c.name], v = c.data[i];
+        if (!code || typeof v !== 'number') return;
+        const mw = v * 1000; // GW -> MW; positive = flow into Kosovo
+        out.imports[code] = Math.max(0, mw);
+        out.exports[code] = Math.max(0, -mw);
+      });
+      out.flowTime = new Date(ts).toISOString();
+    } else out.errors.push('Energy-Charts: rrjedhat e vonuara');
+  } catch (e) { out.errors.push('Energy-Charts rrjedhat: ' + e.message); }
   return out;
 }
 
@@ -182,46 +168,53 @@ const sum = o => Object.keys(o || {}).reduce((a, k) => a + (o[k] || 0), 0);
 let cache = { at: 0, data: null, emRaw: null };
 
 async function build() {
-  const [en, em, px] = await Promise.all([
-    fromEntsoe().catch(e => ({ error: e.message })),
+  const [ec, em, px] = await Promise.all([
+    fromEnergyCharts().catch(e => ({ error: e.message, production: {}, imports: {}, exports: {}, errors: [] })),
     fromEM().catch(e => ({ error: e.message })),
     fromAlpex().catch(e => ({ error: e.message }))
   ]);
   const official = (() => { try { return JSON.parse(read('data/official.json')); } catch (e) { return null; } })();
-  const useEn = en && en.production && sum(en.production) > 0;
+  const ecOk = sum(ec.production) > 0;
   const emOk = em && em.production && sum(em.production) > 0;
-  if (!useEn && !emOk) throw new Error('Asnjë burim nuk u përgjigj: ' + [en.error, em.error].filter(Boolean).join('; '));
+  if (!ecOk && !emOk) throw new Error('Asnjë burim nuk u përgjigj: ' + [ec.error].concat(ec.errors || [], [em.error]).filter(Boolean).join('; '));
 
-  const production = useEn ? en.production : em.production;
+  // Production: measured ENTSO-E/KOSTT values (via Energy-Charts) first; fuels it does not report come from Electricity Maps
+  const production = {}, prodSource = {};
+  if (emOk) Object.keys(em.production).forEach(f => { production[f] = em.production[f]; prodSource[f] = 'Electricity Maps'; });
+  if (ecOk) Object.keys(ec.production).forEach(f => { production[f] = ec.production[f]; prodSource[f] = 'ENTSO-E/KOSTT'; });
+  const used = [...new Set(Object.values(prodSource))];
+
+  // Flows: Energy-Charts (all four neighbours) first, Electricity Maps otherwise
   const imports = {}, exports = {}, flowSource = {};
   ['AL', 'MK', 'ME', 'RS'].forEach(c => {
-    const enHas = en && en.imports && (c in en.imports || c in en.exports);
-    if (enHas) { imports[c] = en.imports[c] || 0; exports[c] = en.exports[c] || 0; flowSource[c] = 'ENTSO-E'; }
-    else if (emOk && (c in em.imports || c in em.exports)) { imports[c] = em.imports[c] || 0; exports[c] = em.exports[c] || 0; flowSource[c] = 'Electricity Maps'; }
+    if (c in ec.imports) { imports[c] = ec.imports[c]; exports[c] = ec.exports[c]; flowSource[c] = 'ENTSO-E/KOSTT'; }
+    else if (emOk && (c in em.imports || c in em.exports)) {
+      const n = (em.imports[c] || 0) - (em.exports[c] || 0);
+      imports[c] = Math.max(0, n); exports[c] = Math.max(0, -n); flowSource[c] = 'Electricity Maps';
+    }
   });
-  // ENTSO-E reports gross flows in both directions; show only the net direction per border
-  Object.keys(imports).forEach(c => { const n = (imports[c] || 0) - (exports[c] || 0); imports[c] = Math.max(0, n); exports[c] = Math.max(0, -n); });
 
-  let consumption = null, consSource = null;
-  if (useEn && en.consumption != null) { consumption = en.consumption; consSource = 'ENTSO-E'; }
+  let consumption, consSource;
+  if (ec.consumption != null) { consumption = ec.consumption; consSource = 'ENTSO-E/KOSTT'; }
   else if (emOk && em.consumption != null) { consumption = em.consumption; consSource = 'Electricity Maps'; }
   else { consumption = sum(production) + sum(imports) - sum(exports); consSource = 'llogaritur'; }
 
+  // Double check: coal (the biggest source) as reported by both
   let check = null;
-  if (useEn && emOk) {
-    const a = sum(en.production), b = sum(em.production);
-    check = { entsoe: a, electricitymaps: b, diffPct: Math.round(Math.abs(a - b) / Math.max(a, b) * 1000) / 10 };
+  if (ecOk && emOk && ec.production.coal && em.production.coal) {
+    const a = ec.production.coal, b = em.production.coal;
+    check = { label: 'Thëngjilli', entsoe: a, electricitymaps: b, diffPct: Math.round(Math.abs(a - b) / Math.max(a, b) * 1000) / 10 };
   }
   return {
     updated: new Date().toISOString(),
-    time: useEn ? en.time : em.time,
+    time: ecOk ? ec.time : em.time,
     production, imports, exports, consumption,
-    estimated: !useEn && !!em.estimated,
-    sources: { production: useEn ? 'ENTSO-E (KOSTT)' : 'Electricity Maps', consumption: consSource, flows: flowSource },
+    estimated: used.indexOf('Electricity Maps') >= 0 && !!(em && em.estimated),
+    sources: { production: used.join(' + '), productionByFuel: prodSource, consumption: consSource, flows: flowSource },
     check,
     price: px && !px.error ? px : null,
     official,
-    notes: [en.error, em.error, px.error].concat(en.errors || []).filter(Boolean),
+    notes: [ec.error, em && em.error, px && px.error].concat(ec.errors || []).filter(Boolean),
     _emRaw: emOk ? em.raw : null
   };
 }
@@ -256,4 +249,4 @@ const server = http.createServer((req, res) => {
 });
 
 if (!process.env.RRYMA_TEST) server.listen(PORT, () => console.log('rryma.live po punon në ' + PORT));
-module.exports = { server, parseSeries, parseAlpex, valueAt };
+module.exports = { server, parseAlpex, lastIdx, ecFuel };

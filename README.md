@@ -8,24 +8,17 @@ Faqe në shqip që e shpjegon thjesht energjinë elektrike të Kosovës: sa prod
 
 | Burimi | Çfarë jep | Roli |
 |---|---|---|
-| ENTSO-E Transparency (raportuar nga KOSTT) | prodhimi sipas burimit, konsumi, rrjedhat me AL, MK, ME | burimi kryesor |
-| Electricity Maps | e njëjta + rrjedhat me Serbinë + vlerësime | rezervë kur ENTSO-E vonohet |
+| ENTSO-E / KOSTT përmes Energy-Charts (Fraunhofer ISE) | thëngjilli, konsumi, rrjedhat me AL, RS, MK, ME | burimi kryesor, falas, pa çelës |
+| Electricity Maps | era, dielli, uji + vlerësime | plotëson dhe zëvendëson kur ENTSO-E vonohet |
 | ALPEX | çmimi i bursës për zonën e Kosovës, për çdo orë | çmimi |
 | Agjencia e Statistikave (data/official.json) | shifrat zyrtare mujore | krahasim/verifikim |
 
-Kur janë aktive të dy burimet e para, faqja tregon edhe diferencën mes tyre ("kontroll i dyfishtë").
+Faqja krahason thëngjillin sipas dy burimeve të para ("kontroll i dyfishtë").
 `/api/power.php` kthen ende përgjigjen e papërpunuar të Electricity Maps.
 
 ### Variablat e mjedisit (Hostinger → Node.js → Environment variables)
 
 - `ELECTRICITYMAPS_TOKEN` – tokeni i Electricity Maps
-- `ENTSOE_TOKEN` – tokeni i ENTSO-E (falas; shih më poshtë). Pa të, faqja përdor Electricity Maps.
-
-### Tokeni i ENTSO-E
-
-1. Regjistrohu në https://transparency.entsoe.eu dhe verifiko email-in.
-2. Dërgo email te transparency@entsoe.eu me subjekt `RESTful API access` dhe në trup email-in me të cilin je regjistruar.
-3. Pas konfirmimit (deri në 3 ditë pune): My Account Settings → Generate token.
 
 ### Përditësimi mujor
 
