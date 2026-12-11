@@ -116,38 +116,70 @@ async function fromEnergyCharts() {
 }
 
 // ---------- 2. Electricity Maps ----------
-async function fromEM() {
-  if (!process.env.ELECTRICITYMAPS_TOKEN) return { error: 'ELECTRICITYMAPS_TOKEN mungon' };
+const EMV5 = 'https://api.electricitymaps.com/v5';
+// v5 mix: data.mix.<fuel>.value (storage: discharge); flows: data.neighbours.<ZONE>.import/export
+function v5Mix(mix) {
+  const prod = {}; let est = false, method = null;
+  Object.keys(mix || {}).forEach(k => {
+    if (k === 'flows') return;
+    const o = mix[k] || {};
+    const v = typeof o.value === 'number' ? o.value : (typeof o.discharge === 'number' ? o.discharge : null);
+    const key = k === 'hydro storage' ? 'hydro discharge' : k === 'battery storage' ? 'battery discharge' : k;
+    if (v != null && v >= 0) prod[key] = v;
+    if (o.isEstimated) { est = true; method = method || o.estimationMethod || null; }
+  });
+  return { prod, est, method };
+}
+async function fromEMv5() {
+  const h = { 'auth-token': process.env.ELECTRICITYMAPS_TOKEN };
+  const [m, f] = await Promise.all([
+    get(EMV5 + '/electricity-mix/actuals/latest?zone=XK', h),
+    get(EMV5 + '/electricity-flows/actuals/latest?zone=XK', h)
+  ]);
+  if (m.status !== 200) return { error: 'Electricity Maps v5 ' + m.status + ': ' + String(m.body || '').replace(/\s+/g, ' ').slice(0, 160) };
+  const d = JSON.parse(m.body), mx = v5Mix(d.data && d.data.mix);
+  const imports = {}, exports = {};
+  if (f.status === 200) {
+    const nb = (JSON.parse(f.body).data || {}).neighbours || {};
+    Object.keys(nb).forEach(z => {
+      const code = z.split('-')[0];
+      if (typeof nb[z].import === 'number') imports[code] = (imports[code] || 0) + nb[z].import;
+      if (typeof nb[z].export === 'number') exports[code] = (exports[code] || 0) + nb[z].export;
+    });
+  }
+  return { raw: m.body, production: mx.prod, imports, exports, consumption: null, estimated: mx.est, method: mx.method, time: (d.data && d.data.datetime) || null, version: 'v5' };
+}
+async function fromEMv3() {
   const r = await get(EM_URL, { 'auth-token': process.env.ELECTRICITYMAPS_TOKEN });
   if (r.status !== 200) return { error: 'Electricity Maps ' + r.status + ': ' + String(r.body || '').replace(/\s+/g, ' ').slice(0, 160) };
   const d = JSON.parse(r.body);
   const clean = o => { const x = {}; Object.keys(o || {}).forEach(k => { if (typeof o[k] === 'number' && o[k] >= 0) x[k] = o[k]; }); return x; };
-  return {
-    raw: r.body,
-    production: clean(d.powerProductionBreakdown),
-    imports: clean(d.powerImportBreakdown),
-    exports: clean(d.powerExportBreakdown),
-    consumption: typeof d.powerConsumptionTotal === 'number' ? d.powerConsumptionTotal : null,
-    estimated: !!d.isEstimated,
-    method: d.estimationMethod || null,
-    time: d.datetime || null
-  };
+  return { raw: r.body, production: clean(d.powerProductionBreakdown), imports: clean(d.powerImportBreakdown), exports: clean(d.powerExportBreakdown),
+    consumption: typeof d.powerConsumptionTotal === 'number' ? d.powerConsumptionTotal : null, estimated: !!d.isEstimated, method: d.estimationMethod || null, time: d.datetime || null, version: 'v3' };
+}
+async function fromEM() {
+  if (!process.env.ELECTRICITYMAPS_TOKEN) return { error: 'ELECTRICITYMAPS_TOKEN mungon' };
+  const a = await fromEMv5().catch(e => ({ error: 'v5: ' + e.message }));
+  if (!a.error && Object.keys(a.production).length) return a;
+  const b = await fromEMv3().catch(e => ({ error: 'v3: ' + e.message }));
+  return b.error ? { error: a.error + ' | ' + b.error } : b;
 }
 
 // Electricity Maps – last 24 hours, for the cleanest hours
 const REN = ['wind', 'solar', 'hydro', 'biomass', 'geothermal'];
 async function fromEMHistory() {
   if (!process.env.ELECTRICITYMAPS_TOKEN) return null;
-  const url = EM_URL.replace('/latest', '/history');
-  const r = await get(url, { 'auth-token': process.env.ELECTRICITYMAPS_TOKEN });
+  const h = { 'auth-token': process.env.ELECTRICITYMAPS_TOKEN };
+  const share = (t, p, est) => { let ren = 0, tot = 0; Object.keys(p).forEach(k => { const v = p[k]; if (v > 0) { tot += v; if (REN.indexOf(k.replace(' discharge', '')) >= 0) ren += v; } }); return { t, ren, tot, share: tot ? ren / tot : null, est }; };
+  const end = new Date(), start = new Date(end.getTime() - 24 * 3600e3);
+  const r5 = await get(EMV5 + '/electricity-mix/actuals/range?zone=XK&start=' + encodeURIComponent(start.toISOString()) + '&end=' + encodeURIComponent(end.toISOString()), h).catch(() => null);
+  if (r5 && r5.status === 200) {
+    const rows = (JSON.parse(r5.body).data || []).map(x => { const m = v5Mix(x.mix); return share(Date.parse(x.datetime), m.prod, m.est); }).filter(x => x.t && x.tot);
+    if (rows.length) return rows;
+  }
+  const r = await get(EM_URL.replace('/latest', '/history'), h);
   if (r.status !== 200) return null;
-  const d = JSON.parse(r.body);
-  return (d.history || d.data || []).map(h => {
-    const p = h.powerProductionBreakdown || {};
-    let ren = 0, tot = 0;
-    Object.keys(p).forEach(k => { const v = p[k]; if (typeof v === 'number' && v > 0) { tot += v; if (REN.indexOf(k) >= 0) ren += v; } });
-    return { t: Date.parse(h.datetime), ren, tot, share: tot ? ren / tot : null, est: !!h.isEstimated };
-  }).filter(h => h.t && h.tot);
+  return (JSON.parse(r.body).history || []).map(x => share(Date.parse(x.datetime), x.powerProductionBreakdown || {}, !!x.isEstimated)).filter(x => x.t && x.tot);
 }
 
 // ---------- 3. ALPEX day-ahead price (Kosovo zone) ----------
