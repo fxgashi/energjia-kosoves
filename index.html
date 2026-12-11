@@ -76,6 +76,12 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
 .city{fill:#fff}
 .ct{font:600 12px Inter,sans-serif;fill:rgba(255,255,255,.75)}
 .pt.s{font-size:12px}.pt{font:700 13px Inter,sans-serif;fill:#fff;paint-order:stroke;stroke:#0c1f52;stroke-width:4px}
+.info{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(9,22,60,.94);backdrop-filter:blur(8px);border:1px solid rgba(245,197,66,.45);border-radius:16px;padding:16px 48px 14px 16px;animation:fadeP .3s ease;z-index:2}
+.info b{font:800 19px Archivo,sans-serif}.info p{margin:6px 0 0;font-size:15px;color:var(--mute)}.info .lv{color:var(--gold);font-weight:700}
+.info a{display:inline-block;margin-top:8px;font-size:13px;color:var(--cyan)}
+.info .x{position:absolute;top:6px;right:6px;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:22px}
+.hint{text-align:center;font-size:13px;color:var(--mute);margin:4px 0 0}
+.tap{cursor:pointer}.tap:hover .core,.tap:focus .core{stroke:var(--gold);stroke-width:3}
 .nt{font:800 17px Archivo,sans-serif;fill:#fff}.nv{font:600 13px Inter,sans-serif}
 @media(max-width:600px){.ct{font-size:17px}.pt{font-size:19px}.pt.s{font-size:17px}.nt{font-size:25px}.nv{font-size:19px}.city{r:5px}}
 </style>
@@ -89,6 +95,8 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
         <path id="ksOut" d="M201.1,383.8L203.7,379.4L204.6,375L203.7,370.6L203.7,365.2L204.6,362.4L207.2,357.5L210.6,349.3L209.7,347.6L208,344.4L194.3,331.2L191.7,326.3L191.7,319.7L194.3,316.9L198.6,313.1L201.1,311.5L203.7,309.8L212.3,312L221.8,317.5L229.5,320.2L235.5,313.1L235.5,310.4L235.5,307.1L235.5,303.8L237.2,300.5L239.8,299.4L248.4,295.5L268.1,292.2L287.9,287.8L299.1,283.4L305.1,275.7L303.4,273L302.5,269.1L297.4,265.8L293.1,261.4L295.6,252.6L299.1,247.1L303.4,246L307.7,246L312,244.4L314.5,242.7L315.4,240.5L318,235.6L319.7,232.8L322.3,233.4L324.8,233.9L328.3,233.9L332.6,229L339.4,219L344.6,208.6L345.5,200.3L343.7,198.1L341.2,198.1L338.6,198.6L336.9,198.1L335.1,195.9L333.4,192.6L331.7,185.4L329.1,179.3L328.3,176L330,171.6L331.7,169.9L339.4,169.9L344.6,167.7L363.5,153.3L369.5,151.1L375.5,150L379,151.1L381.5,152.2L385.8,156.1L388.4,158.3L390.1,160.5L391.8,164.9L391,164.9L389.3,164.4L385.8,167.1L386.7,168.8L385.8,173.2L385,177.6L384.1,177.6L385.8,180.4L403,190.9L422.8,201.9L425.3,203.6L430.5,205.8L446,206.4L450.2,209.7L453.7,217.4L457.1,234.5L459.7,238.3L464,241.1L467.4,239.4L470,236.7L474.3,237.8L477.7,244.9L478.6,254.8L479.5,265.3L486.3,273L488.9,274.1L494.9,274.1L497.5,274.6L500.1,276.3L504.4,280.1L506.9,281.8L514.7,283.4L519.8,283.4L521.5,286.2L521.5,287.8L521.5,294.4L520.7,299.9L517.2,310.9L516.4,315.8L515.5,317.5L514.7,318.6L514.7,319.7L517.2,321.3L520.7,322.4L524.1,322.4L530.1,321.9L553.3,325.2L559.3,327.4L562.8,330.7L570.5,340L574.8,342.7L578.2,342.7L588.5,338.3L593.7,337.8L600.6,339.4L602.3,340.5L606.6,343.8L608.3,350.9L607.4,353.7L604.9,355.3L602.3,356.4L599.7,358.6L599.7,359.1L598.9,365.7L598,366.8L598,367.4L596.3,368.5L595.4,369L596.3,370.6L598,373.4L598,374.5L595.4,382.1L583.4,401.8L573.9,411.6L572.2,414.9L571.4,419.8L573.1,430.2L571.4,435.1L567.1,440L552.5,444.4L547.3,449.8L547.3,457.5L556.8,471.6L558.5,480.3L548.2,483.1L543,483.1L539.6,480.3L537,483.1L536.1,484.1L533.6,483.6L531,481.4L528.4,480.3L524.1,482.5L525,485.2L526.7,488.5L526.7,490.1L524.1,490.7L516.4,487.4L512.1,488L510.4,489L508.7,490.1L494.9,511.9L494.1,514.6L494.9,516.2L495.8,518.4L495.8,521.1L495.8,527.6L495.8,528.2L495.8,530.3L493.2,530.9L482.9,528.7L481.2,528.7L478.6,526.5L477.7,525.5L476,521.1L471.7,514.6L463.1,505.9L454.5,498.8L451.1,497.2L449.4,496.7L447.7,496.7L441.7,500.5L433.9,508.6L431.4,511.3L425.3,514.1L418.5,516.8L401.3,522.2L379,529.8L372.9,533.6L368.6,539L366.1,546.1L362.6,561.8L362.6,569.4L365.2,579.2L366.1,581.9L365.2,588.4L364.4,590L362.6,595.9L358.3,602.4L355.8,605.1L353.2,607.8L348,610L346.3,608.4L341.2,601.9L339.4,600.3L337.7,601.3L335.1,606.2L333.4,607.8L329.1,607.8L326.6,606.2L321.4,600.3L321.4,598.1L319.7,594.3L319.7,591.6L321.4,587.8L322.3,586.2L324,585.1L326.6,582.4L328.3,576.4L328.3,572.6L327.4,568.3L326.6,561.8L318.8,542.3L317.1,536.3L317.1,526L317.1,520L314.5,511.3L305.1,491.8L300.8,485.8L299.1,483.6L294.8,479.2L265.6,457.5L261.3,456.9L245,457.5L242.4,456.9L240.7,454.7L238.1,449.3L238.1,447.1L238.1,442.7L238.1,440L236.4,438.4L232.9,435.1L232.1,432.9L232.1,430.7L234.6,426.9L234.6,424.7L232.9,422L230.4,418.7L228.6,417.1L221.8,400.7L218.3,395.8L206.3,388.7Z"/>
         <g id="dyn"></g>
       </svg>
+      <div id="info" class="info" hidden role="dialog"></div>
+      <p class="hint" id="hint"></p>
     </div>
   </div>
 </header>
@@ -112,6 +120,40 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
   </div>
 </section>
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style>
+.pw{background:var(--deep);padding:40px 0 30px}
+#tabBar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;border-bottom:1px solid var(--line)}
+#tabBar::-webkit-scrollbar{display:none}
+#tabBar button{flex:1 0 auto;background:transparent;color:var(--mute);border-radius:10px 10px 0 0;min-height:44px;font-size:14px;padding:0 10px;position:relative}
+#tabBar button[aria-selected=true]{color:#fff}
+#tabBar button[aria-selected=true]::after{content:"";position:absolute;left:12px;right:12px;bottom:-5px;height:3px;border-radius:3px;background:var(--gold)}
+#panels>section{display:none;background:none!important;padding:26px 0 0!important}
+#panels>section.on{display:block;animation:fadeP .45s ease}
+@keyframes fadeP{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#panels .w{padding:0}
+#panels h2{font-size:clamp(22px,3.2vw,30px)!important}
+#panels .price .w{gap:20px}
+</style>
+<section class="pw" id="tabsWrap">
+  <div class="w">
+    <div id="tabBar" role="tablist">
+      <button role="tab" data-p="mixs">Burimet</button><button role="tab" data-p="daySec">Sot</button><button role="tab" data-p="priceS">Çmimi</button><button role="tab" data-p="cleanSec">E pastër</button><button role="tab" data-p="histSec">Historia</button>
+    </div>
+    <div id="panels">
 <style>
 .mixs{padding:44px 0;background:var(--deep)}
 .mixs h2{font-size:clamp(28px,4.4vw,44px);max-width:22ch}
@@ -119,21 +161,21 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
 #mix div{height:100%;width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1);position:relative;overflow:hidden}
 #mix div::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-100%);animation:shine 3.2s 1.6s infinite}
 @keyframes shine{60%,100%{transform:translateX(100%)}}
+#say{display:grid;gap:12px;margin-top:22px}#say p{margin:0;font-size:16px;line-height:1.5;color:var(--mute);padding-left:14px;border-left:3px solid var(--gold)}
 #rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
 .r{background:rgba(255,255,255,.06);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center}
 .r i{width:14px;height:44px;border-radius:7px;flex:none}
 .r b{display:block;font:800 26px/1.1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
 .r span{font-size:14px;color:var(--mute)}
 </style>
-<section class="mixs">
+<section class="mixs" id="mixs">
   <div class="w">
     <h2 class="rv" data-t="mixH">Nga vjen rryma që prodhojmë tani</h2>
     <div id="mix" class="rv"></div>
     <div id="rows"></div>
+    <div id="say"></div>
   </div>
 </section>
-
-
 <style>
 .day{background:var(--bg);padding:46px 0}
 .day h2{font-size:clamp(26px,4vw,40px)}
@@ -151,22 +193,6 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
     <div class="leg"><span><i style="background:#fff;height:3px"></i><span data-t="legLoad">Konsumi</span></span><span><i style="background:#9aa3b5"></i><span data-t="legCoal">Thëngjilli (Kosova A + B)</span></span><span><i style="background:#6fe3ff"></i><span data-t="legImp">Importi</span></span><span><i style="background:#f5c542"></i><span data-t="legExp">Eksporti</span></span></div>
   </div>
 </section>
-<style>
-.say{background:var(--gold);color:#14307a;padding:46px 0}
-.say h2{font-size:clamp(28px,4.4vw,44px)}
-#say{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:22px;margin-top:22px}
-#say p{margin:0;font-size:18px;line-height:1.45;font-weight:600;padding-top:14px;border-top:3px solid #14307a}
-#bulbs{display:flex;gap:6px;margin-top:26px;flex-wrap:wrap}
-#bulbs svg{width:38px;height:52px}
-</style>
-<section class="say">
-  <div class="w">
-    <h2 class="rv" data-t="sayH">Me fjalë të thjeshta</h2>
-    <div id="bulbs" aria-hidden="true"></div>
-    <div id="say"></div>
-  </div>
-</section>
-
 <style>
 .price{background:var(--bg);padding:46px 0}
 .price .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px;align-items:end}
@@ -191,7 +217,6 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
     <div class="rv"><div id="pbars" aria-label="Çmimi për çdo orë të sotme"></div><div class="paxis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span></div></div>
   </div>
 </section>
-
 <style>
 .clean{background:var(--deep);padding:46px 0}
 .clean h2,.hist h2{font-size:clamp(26px,4vw,40px)}
@@ -227,7 +252,6 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
     <p class="m" data-t="cleanNote" style="margin-top:12px">Burimi: Electricity Maps (pjesërisht vlerësim).</p>
   </div>
 </section>
-
 <section class="hist" id="histSec" hidden>
   <div class="w">
     <h2 class="rv" data-t="histH">Ditët e fundit</h2>
@@ -239,24 +263,27 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
     <p class="m" data-t="histNote" style="margin-top:14px">Mesatare ditore në MW. Burimi: ENTSO-E/KOSTT përmes Energy-Charts.</p>
   </div>
 </section>
+    </div>
+  </div>
+</section>
 
 <style>
-.off{background:var(--deep);padding:46px 0}
-.off h2{font-size:clamp(26px,4vw,40px);max-width:24ch}
-#offRows{display:grid;gap:16px;margin-top:22px}
-.orow{display:grid;grid-template-columns:11em minmax(0,1fr);gap:14px;align-items:center}
-@media(max-width:560px){.orow{grid-template-columns:minmax(0,1fr)}}
-.orow b{font-weight:700}
-.ob{display:grid;gap:5px}
-.ob div{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
-.ob i{display:block;height:12px;border-radius:6px;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1);flex:none}
-.ob .a{background:var(--cyan)}.ob .z{background:var(--gold)}
+.facts{background:var(--bg);padding:44px 0}
+.facts .top{display:flex;justify-content:space-between;align-items:end;gap:12px}
+.facts h2{font-size:clamp(26px,4vw,40px)}
+.fbtn{display:flex;gap:8px}
+.fbtn button{width:44px;height:44px;padding:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:20px}
+#facts{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-top:20px;padding-bottom:6px}
+#facts::-webkit-scrollbar{display:none}
+.fact{flex:0 0 min(82%,340px);scroll-snap-align:start;background:rgba(255,255,255,.07);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.fact b{font:900 44px/1 Archivo,sans-serif;color:var(--gold)}
+.fact p{margin:0;font-size:16px;line-height:1.5;flex:1}
+.fact a{font-size:13px;color:var(--cyan)}
 </style>
-<section class="off" id="offS" hidden>
+<section class="facts">
   <div class="w">
-    <h2 class="rv" data-t="offH">A përputhen me shifrat zyrtare?</h2>
-    <p class="src" id="offSub" style="margin-top:12px"></p>
-    <div id="offRows"></div>
+    <div class="top"><h2 id="factsH">A e dini?</h2><div class="fbtn"><button id="fPrev">‹</button><button id="fNext">›</button></div></div>
+    <div id="facts"></div>
   </div>
 </section>
 
@@ -274,7 +301,26 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
 <section class="cfg">
   <div class="w">
     <details class="srcbox">
-      <summary><span data-t="srcH">Nga vijnë këto të dhëna</span><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+      <summary><span id="verH">Burimet dhe verifikimi</span><svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+      <style>
+.off{background:var(--deep);padding:46px 0}
+.off h2{font-size:clamp(26px,4vw,40px);max-width:24ch}
+#offRows{display:grid;gap:16px;margin-top:22px}
+.orow{display:grid;grid-template-columns:11em minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:560px){.orow{grid-template-columns:minmax(0,1fr)}}
+.orow b{font-weight:700}
+.ob{display:grid;gap:5px}
+.ob div{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.ob i{display:block;height:12px;border-radius:6px;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1);flex:none}
+.ob .a{background:var(--cyan)}.ob .z{background:var(--gold)}
+</style>
+<section class="off" id="offS" hidden style="padding:10px 0 20px;background:none">
+  <div>
+    <h2 class="rv" data-t="offH">A përputhen me shifrat zyrtare?</h2>
+    <p class="src" id="offSub" style="margin-top:12px"></p>
+    <div id="offRows"></div>
+  </div>
+</section>
       <div data-th="srcBody"></div>
       <p class="src" id="chk"></p>
       <p class="m" data-t="srcFoot">Burimi i secilës shifër shënohet poshtë saj. Faqja rifreskohet çdo 10 minuta. Kufijtë në hartë: Natural Earth; vendndodhjet e centraleve dhe linjave janë të përafërta.</p>
@@ -418,6 +464,7 @@ function applyLang(){
   document.querySelectorAll('[data-t]').forEach(e=>{const v=T(e.dataset.t);if(typeof v==='string')e.textContent=v});
   document.querySelectorAll('[data-th]').forEach(e=>{e.innerHTML=T(e.dataset.th)});
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+  $('hint').textContent=IN().hint;$('verH').textContent=IN().verH;drawFacts();syncTabs();if(infoKey)showInfo(infoKey);
 }
 
 // ---------- sample data (only shown in previews, never on rryma.live) ----------
@@ -464,7 +511,7 @@ function drawMap(x){
   const mx=Math.max(1,...Object.values(x.imp),...Object.values(x.exp));
   for(const c of NBK){
     const i=x.imp[c]||0,e=x.exp[c]||0,Lp=PT['l'+c],B=PT['b'+c];
-    const lab=el('g',{},g);
+    const lab=el('g',{class:'tap',tabindex:0,role:'button'},g);lab.onclick=()=>showInfo(c);lab.onkeydown=ev=>{if(ev.key==='Enter')showInfo(c)};el('rect',{x:Lp[0]-(Lp[0]<hub[0]?150:0),y:Lp[1]-30,width:150,height:50,fill:'transparent'},lab);
     if(i>0){const d=curve(Lp,B,.15),w=3+i/mx*10;el('path',{d,class:'flowB',stroke:'#6fe3ff','stroke-width':w},g);el('path',{d,class:'flow',stroke:'#6fe3ff','stroke-width':w*.7,filter:'url(#glow)',style:`animation-duration:${Math.max(1.2,6-i/mx*4.5)}s`},g)}
     if(e>0){const d=curve(B,Lp,.15),w=3+e/mx*10;el('path',{d,class:'flowB',stroke:'#f5c542','stroke-width':w},g);el('path',{d,class:'flow',stroke:'#f5c542','stroke-width':w*.7,filter:'url(#glow)',style:`animation-duration:${Math.max(1.2,6-e/mx*4.5)}s`},g)}
     const left=Lp[0]<hub[0];
@@ -481,7 +528,7 @@ function drawMap(x){
   const top=Math.max(1,coal);
   plants.forEach((p,j)=>{
     const pos=p.kb?[(PT.kA[0]+PT.kB[0])/2,(PT.kA[1]+PT.kB[1])/2]:PT[p.k];
-    const r=7+Math.sqrt(p.v/top)*16;const gg=el('g',{class:'pl'},g);
+    const r=7+Math.sqrt(p.v/top)*16;const gg=el('g',{class:'pl tap',tabindex:0,role:'button'},g);const key=p.kb?'plant':p.k;gg.onclick=()=>showInfo(key);gg.onkeydown=ev=>{if(ev.key==='Enter')showInfo(key)};el('circle',{cx:pos[0],cy:pos[1],r:Math.max(r,22),fill:'transparent'},gg);
     if(p.v>0)for(let q=0;q<2;q++)el('circle',{cx:pos[0],cy:pos[1],r,class:'ring',stroke:p.c,style:`animation-delay:${q*1.2+j*.3}s;animation-duration:${p.kb?1.8:2.8}s`},gg);
     el('circle',{cx:pos[0],cy:pos[1],r:r*.62,fill:p.c,class:'core',filter:'url(#glow)'},gg);
     const Lf=!!p.kb,tx=Lf?pos[0]-r*.62-8:pos[0]+r*.62+8,an=Lf?'end':'start';
@@ -507,8 +554,8 @@ function draw(x,isSample){
   $('sub').textContent=T('sub')(pc(coal),I,E);
   const SP=(x.src&&x.src.production)||'Electricity Maps',bf=(x.src&&x.src.productionByFuel)||{};
   const dt=x.t?new Date(x.t):null;
-  $('badge').textContent=isSample?T('sample'):(x.est&&bf.coal!=='ENTSO-E/KOSTT'?T('est'):T('measured'))+' · '+SP+(dt?` · ${T('hour')} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}, ${dt.getDate()}.${dt.getMonth()+1}.${dt.getFullYear()}`:'');
-  $('estN').hidden=!x.est||isSample;$('estN').textContent=bf.coal==='ENTSO-E/KOSTT'?T('estPart'):T('estAll');
+  $('badge').textContent=isSample?T('sample'):(x.est&&bf.coal!=='ENTSO-E/KOSTT'?T('est'):T('measured'))+(dt?` · ${T('hour')} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}, ${dt.getDate()}.${dt.getMonth()+1}`:'');
+  $('estN').hidden=!x.est||isSample||bf.coal==='ENTSO-E/KOSTT';$('estN').textContent=bf.coal==='ENTSO-E/KOSTT'?T('estPart'):T('estAll');
   count($('bigN'),C);count($('fProd'),P0);count($('fCoal'),pc(coal),'%');count($('fRen'),pc(ren),'%');
   $('fNet').dataset.v=0;count($('fNet'),Math.abs(I-E),I>=E?' ↓':' ↑');
   $('fNetL').textContent=I>=E?T('netImp'):T('netExp');
@@ -516,16 +563,16 @@ function draw(x,isSample){
   requestAnimationFrame(()=>requestAnimationFrame(()=>$('mix').querySelectorAll('div').forEach(d=>d.style.width=d.dataset.w+'%')));
   $('rows').innerHTML=prod.map(([k,v],i)=>`<div class="r rv" style="transition-delay:${i*.08}s"><i style="background:${COL[k]}"></i><div><b>${pc(v)||'<1'}%</b><span>${esc(F[k])} · ${fmt(v)} MW</span></div></div>`).join('');
   const ib=Object.entries(x.imp).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1])[0],eb=Object.entries(x.exp).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1])[0];
-  const n10=Math.round(coal/P0*10);bulbs(n10);
+  const n10=Math.round(coal/P0*10);
   $('say').innerHTML=T('say')(n10,pc(ren),ib&&[NB[ib[0]],ib[1]],eb&&[NB[eb[0]],eb[1]]).map(s=>`<p class="rv">${esc(s)}</p>`).join('');
   extras(x,isSample,SP);
-  drawMap(x);drawDay(x.day);drawClean(x.clean);reveal();
+  drawMap(x);drawDay(x.day);drawClean(x.clean);syncTabs();if(infoKey)showInfo(infoKey);reveal();
 }
 
 function extras(x,isSample,SP){
   const s=x.src||{};
   $('sProd').textContent=isSample?'':T('src')+': '+SP+(x.est?' · '+T('est').toLowerCase():'');
-  $('sCons').textContent=isSample||!s.consumption?'':'· '+T('src2')+': '+s.consumption;
+  $('sCons').textContent='';
   const fu=[...new Set(Object.values(s.flows||{}))];
   $('sFlow').textContent=isSample||!fu.length?'':T('src')+': '+fu.join(' + ');
   const k=x.check;$('chk').innerHTML=k?T('chk')(esc(T('coalW')),k.entsoe,k.electricitymaps,esc(k.diffPct)):'';
@@ -551,6 +598,103 @@ function extras(x,isSample,SP){
     requestAnimationFrame(()=>requestAnimationFrame(()=>$('offRows').querySelectorAll('i').forEach(i=>i.style.width=(i.dataset.w*0.6)+'%')));
   }
 }
+
+// ---------- Facts and map info (each fact has a source) ----------
+const SRC={kA:'https://en.wikipedia.org/wiki/Kosovo_A_Power_Station',kB:'https://en.wikipedia.org/wiki/Kosovo_B_Power_Station',coal:'https://en.wikipedia.org/wiki/Coal_in_Kosovo',baj:'https://en.wikipedia.org/wiki/Bajgora_Wind_Farm',wind:'https://en.wikipedia.org/wiki/List_of_wind_farms_in_Kosovo',entsoe:'https://balkangreenenergynews.com/rs/entso-e-i-kosovski-kostt-potpisali-sporazum-o-povezivanju/',kostt:'https://kostt.com/Content/ViewFiles/Brochures/B22.pdf',alpex:'https://me.rks-gov.net/?p=24065',ask:'https://askapi.rks-gov.net/Custom/a4848af5-1d99-40d4-acd1-d85f2aed7551.pdf',strat:'https://en.wikipedia.org/wiki/Electrical_energy_in_Kosovo',ujman:'https://kostt.com/Content/ViewFiles/Transparency/BasicMarketDataOnGeneration/Kapacitetet%20e%20instaluara%20te%20njesive%20gjeneruese.pdf',kostt13:'https://kostt.com:443/Content/ViewFiles/Brochures/Broshura_Profili_i_KOSTT_2013.pdf'};
+const FACTS={
+sq:[
+ ['1962','Njësia e parë e Kosovës A nisi punën me 65 MW. E fundit, A5, u ndërtua më 1975. A1 dhe A2 janë jashtë funksionit; A3, A4 dhe A5 punojnë ende.','kA'],
+ ['183 m','Dy njësitë e Kosovës B, nga 340 MW secila (1983 dhe 1984), ndajnë një oxhak të vetëm 183 metra të lartë.','kB'],
+ ['1922','Thëngjilli (linjiti) nxirret në pellgun e Kosovës që nga viti 1922. Centralet janë vetëm rreth 3 km nga kufiri i komunës së Prishtinës.','coal'],
+ ['27','turbina ka parku i erës në Bajgorë: 102,6 MW, në 1.800 metra lartësi, rreth 320 GWh në vit. Është parku më i madh i erës në Kosovë.','baj'],
+ ['2018','Parku i erës Kitka (32,4 MW) në Kamenicë nisi punën dhe u bë parku i parë i erës në Kosovë.','wind'],
+ ['2020','KOSTT nënshkroi marrëveshjen me ENTSO-E dhe Kosova u bë zonë e pavarur kontrolli e rrjetit elektrik.','entsoe'],
+ ['8','linja ndërkufitare e lidhin rrjetin e Kosovës me vendet fqinje.','kostt'],
+ ['2024','Kosova nisi tregun e ditës në avancë në bursën ALPEX: e para në rajon me tregun dhe bashkimin e tregjeve njëkohësisht.','alpex'],
+ ['62%','e rrymës së konsumuar në shkurt 2026 shkoi te amvisëritë. Bizneset dhe industria morën pjesën tjetër.','ask'],
+ ['35%','Synimi i strategjisë së energjisë: burimet e ripërtëritshme të mbulojnë 35% të konsumit deri më 2031.','strat']],
+en:[
+ ['1962','Kosova A’s first unit started with 65 MW. The last one, A5, was built in 1975. A1 and A2 are out of service; A3, A4 and A5 still run.','kA'],
+ ['183 m','Kosova B’s two 340 MW units (1983 and 1984) share a single 183-metre chimney.','kB'],
+ ['1922','Lignite has been mined in the Kosovo basin since 1922. The plants are only about 3 km from Prishtina’s municipal border.','coal'],
+ ['27','turbines make up the Bajgora wind farm: 102.6 MW at 1,800 metres, about 320 GWh a year. It is Kosovo’s largest wind farm.','baj'],
+ ['2018','The Kitka wind farm (32.4 MW) in Kamenica came online as Kosovo’s first wind farm.','wind'],
+ ['2020','KOSTT signed its agreement with ENTSO-E and Kosovo became an independent control area of the European grid.','entsoe'],
+ ['8','cross-border lines connect Kosovo’s grid with its neighbours.','kostt'],
+ ['2024','Kosovo launched its day-ahead market on the ALPEX exchange, the first in the region to start trading and market coupling at once.','alpex'],
+ ['62%','of the electricity consumed in February 2026 went to households. Businesses and industry used the rest.','ask'],
+ ['35%','The energy strategy’s goal: renewables covering 35% of consumption by 2031.','strat']],
+de:[
+ ['1962','Der erste Block von Kosova A ging mit 65 MW in Betrieb. Der letzte, A5, wurde 1975 gebaut. A1 und A2 sind stillgelegt; A3, A4 und A5 laufen noch.','kA'],
+ ['183 m','Die zwei 340-MW-Blöcke von Kosova B (1983 und 1984) teilen sich einen einzigen 183 Meter hohen Schornstein.','kB'],
+ ['1922','Seit 1922 wird im Kosovo-Becken Braunkohle abgebaut. Die Kraftwerke liegen nur rund 3 km von der Gemeindegrenze Prishtinas entfernt.','coal'],
+ ['27','Turbinen hat der Windpark Bajgora: 102,6 MW auf 1.800 Metern, rund 320 GWh pro Jahr. Er ist der größte Windpark im Kosovo.','baj'],
+ ['2018','Der Windpark Kitka (32,4 MW) in Kamenica ging als erster Windpark des Kosovo ans Netz.','wind'],
+ ['2020','KOSTT unterzeichnete das Abkommen mit ENTSO-E; der Kosovo wurde eigene Regelzone des europäischen Netzes.','entsoe'],
+ ['8','grenzüberschreitende Leitungen verbinden das Netz des Kosovo mit den Nachbarn.','kostt'],
+ ['2024','Der Kosovo startete seinen Day-Ahead-Markt an der Börse ALPEX, als erster in der Region gleich mit Marktkopplung.','alpex'],
+ ['62 %','des im Februar 2026 verbrauchten Stroms ging an Haushalte. Unternehmen und Industrie nutzten den Rest.','ask'],
+ ['35 %','Ziel der Energiestrategie: Erneuerbare sollen bis 2031 35 % des Verbrauchs decken.','strat']]};
+const SRCN={kA:'Wikipedia',kB:'Wikipedia',coal:'Wikipedia',baj:'Wikipedia',wind:'Wikipedia',entsoe:'Balkan Green Energy News',kostt:'KOSTT',alpex:'Ministria e Ekonomisë',ask:'ASK',strat:'Wikipedia',ujman:'KOSTT',kostt13:'KOSTT'};
+// Map info cards. live(x) returns the current line, or ''.
+const INFO={
+ sq:{
+  plant:{name:'Kosova A + B',text:'Termocentralet me linjit në Obiliq, pranë Prishtinës. Kosova B: 2 njësi nga 340 MW (1983–1984). Kosova A: njësitë A3, A4 dhe A5 nga rreth 200 MW, të ndërtuara deri më 1975.',src:'kB',live:x=>x.prod.coal?`Tani prodhojnë ${fmt(x.prod.coal)} MW`:''},
+  ujman:{name:'Ujmani (Gazivoda)',text:'Hidrocentrali në liqenin e Ujmanit, me 2 gjeneratorë nga 19,5 MW, në punë që nga 1981.',src:'ujman',live:x=>x.prod.hydro?`Tani: e gjithë hidroenergjia e Kosovës ${fmt(x.prod.hydro)} MW`:''},
+  kitka:{name:'Parku i erës Kitka',text:'32,4 MW në Kamenicë. Nisi punën më 2018 si parku i parë i erës në Kosovë.',src:'wind',live:x=>x.prod.wind?`Tani: e gjithë era në Kosovë ${fmt(x.prod.wind)} MW`:''},
+  bajgora:{name:'Parku i erës Bajgora',text:'27 turbina, 102,6 MW, në 1.800 m lartësi në veri të Mitrovicës. Parku më i madh i erës në Kosovë, rreth 320 GWh në vit.',src:'baj',live:x=>x.prod.wind?`Tani: e gjithë era në Kosovë ${fmt(x.prod.wind)} MW`:''},
+  AL:{name:'Shqipëria',text:'Linja 400 kV Kosova B – Tirana 2 lidh dy vendet. Kosova dhe Shqipëria kanë bursë të përbashkët energjie, ALPEX.',src:'alpex'},
+  RS:{name:'Serbia',text:'Lidhja më e dendur: linja 400 kV, 220 kV dhe dy linja 110 kV.',src:'kostt13'},
+  MK:{name:'Maqedonia e Veriut',text:'E lidhur me Kosovën me një linjë 400 kV.',src:'kostt13'},
+  ME:{name:'Mali i Zi',text:'E lidhur me Kosovën me një linjë 400 kV.',src:'kostt13'},
+  flowIn:(n,v)=>`Tani hyjnë ${fmt(v)} MW nga ${n}`,flowOut:(n,v)=>`Tani dalin ${fmt(v)} MW drejt ${n}`,flowNone:'Tani nuk ka shkëmbim',
+  hint:'Prekni centralet ose vendet fqinje',close:'Mbyll',src:'Burimi',factsH:'A e dini?',tabs:{mixs:'Burimet',daySec:'Sot',priceS:'Çmimi',cleanSec:'E pastër',histSec:'Historia'},verH:'Burimet dhe verifikimi',prev:'Para',next:'Pas'},
+ en:{
+  plant:{name:'Kosova A + B',text:'Lignite power plants in Obiliq, next to Prishtina. Kosova B: 2 units of 340 MW (1983–1984). Kosova A: units A3, A4 and A5 of about 200 MW, built up to 1975.',src:'kB',live:x=>x.prod.coal?`Producing ${fmt(x.prod.coal)} MW right now`:''},
+  ujman:{name:'Ujmani (Gazivoda)',text:'Hydropower plant on Lake Ujmani, with 2 generators of 19.5 MW, running since 1981.',src:'ujman',live:x=>x.prod.hydro?`Now: all hydropower in Kosovo ${fmt(x.prod.hydro)} MW`:''},
+  kitka:{name:'Kitka wind farm',text:'32.4 MW in Kamenica. Came online in 2018 as Kosovo’s first wind farm.',src:'wind',live:x=>x.prod.wind?`Now: all wind in Kosovo ${fmt(x.prod.wind)} MW`:''},
+  bajgora:{name:'Bajgora wind farm',text:'27 turbines, 102.6 MW, at 1,800 m north of Mitrovica. Kosovo’s largest wind farm, about 320 GWh a year.',src:'baj',live:x=>x.prod.wind?`Now: all wind in Kosovo ${fmt(x.prod.wind)} MW`:''},
+  AL:{name:'Albania',text:'The 400 kV Kosova B – Tirana 2 line links the two countries. Kosovo and Albania share a power exchange, ALPEX.',src:'alpex'},
+  RS:{name:'Serbia',text:'The densest link: a 400 kV line, a 220 kV line and two 110 kV lines.',src:'kostt13'},
+  MK:{name:'North Macedonia',text:'Linked to Kosovo by a 400 kV line.',src:'kostt13'},
+  ME:{name:'Montenegro',text:'Linked to Kosovo by a 400 kV line.',src:'kostt13'},
+  flowIn:(n,v)=>`${fmt(v)} MW coming in from ${n} now`,flowOut:(n,v)=>`${fmt(v)} MW going out to ${n} now`,flowNone:'No exchange right now',
+  hint:'Tap the power plants or neighbouring countries',close:'Close',src:'Source',factsH:'Did you know?',tabs:{mixs:'Sources',daySec:'Today',priceS:'Price',cleanSec:'Clean',histSec:'History'},verH:'Sources and verification',prev:'Previous',next:'Next'},
+ de:{
+  plant:{name:'Kosova A + B',text:'Braunkohlekraftwerke in Obiliq bei Prishtina. Kosova B: 2 Blöcke à 340 MW (1983–1984). Kosova A: Blöcke A3, A4 und A5 mit je rund 200 MW, gebaut bis 1975.',src:'kB',live:x=>x.prod.coal?`Erzeugen gerade ${fmt(x.prod.coal)} MW`:''},
+  ujman:{name:'Ujmani (Gazivoda)',text:'Wasserkraftwerk am Ujmani-See mit 2 Generatoren à 19,5 MW, in Betrieb seit 1981.',src:'ujman',live:x=>x.prod.hydro?`Jetzt: gesamte Wasserkraft im Kosovo ${fmt(x.prod.hydro)} MW`:''},
+  kitka:{name:'Windpark Kitka',text:'32,4 MW in Kamenica. 2018 als erster Windpark des Kosovo in Betrieb gegangen.',src:'wind',live:x=>x.prod.wind?`Jetzt: gesamter Wind im Kosovo ${fmt(x.prod.wind)} MW`:''},
+  bajgora:{name:'Windpark Bajgora',text:'27 Turbinen, 102,6 MW, auf 1.800 m nördlich von Mitrovica. Größter Windpark des Kosovo, rund 320 GWh pro Jahr.',src:'baj',live:x=>x.prod.wind?`Jetzt: gesamter Wind im Kosovo ${fmt(x.prod.wind)} MW`:''},
+  AL:{name:'Albanien',text:'Die 400-kV-Leitung Kosova B – Tirana 2 verbindet beide Länder. Kosovo und Albanien teilen sich die Strombörse ALPEX.',src:'alpex'},
+  RS:{name:'Serbien',text:'Die dichteste Verbindung: eine 400-kV-, eine 220-kV- und zwei 110-kV-Leitungen.',src:'kostt13'},
+  MK:{name:'Nordmazedonien',text:'Mit dem Kosovo über eine 400-kV-Leitung verbunden.',src:'kostt13'},
+  ME:{name:'Montenegro',text:'Mit dem Kosovo über eine 400-kV-Leitung verbunden.',src:'kostt13'},
+  flowIn:(n,v)=>`Gerade ${fmt(v)} MW aus ${n}`,flowOut:(n,v)=>`Gerade ${fmt(v)} MW nach ${n}`,flowNone:'Gerade kein Austausch',
+  hint:'Tippen Sie auf Kraftwerke oder Nachbarländer',close:'Schließen',src:'Quelle',factsH:'Schon gewusst?',tabs:{mixs:'Quellen',daySec:'Heute',priceS:'Preis',cleanSec:'Sauber',histSec:'Verlauf'},verH:'Quellen und Überprüfung',prev:'Zurück',next:'Weiter'}};
+const IN=()=>INFO[L];
+let infoKey=null;
+function showInfo(k){
+  infoKey=k;const i=IN(),d=i[k],box=$('info');if(!d){box.hidden=true;return}
+  let live='';
+  if(lastX){if(d.live)live=d.live(lastX);else{const v=lastX.imp[k]||0,e=lastX.exp[k]||0,n=d.name;live=v>0?i.flowIn(n,v):e>0?i.flowOut(n,e):i.flowNone}}
+  box.innerHTML=`<button class="x" id="infoX" aria-label="${esc(i.close)}">×</button><b>${esc(d.name)}</b><p>${esc(d.text)}</p>${live?`<p class="lv">${esc(live)}</p>`:''}<a href="${SRC[d.src]}" rel="noopener">${esc(i.src)}: ${esc(SRCN[d.src])}</a>`;
+  box.hidden=false;$('infoX').onclick=()=>{box.hidden=true;infoKey=null};
+}
+function drawFacts(){
+  const f=FACTS[L];
+  $('factsH').textContent=IN().factsH;
+  $('facts').innerHTML=f.map(([n,t,s])=>`<article class="fact"><b>${esc(n)}</b><p>${esc(t)}</p><a href="${SRC[s]}" rel="noopener">${esc(IN().src)}: ${esc(SRCN[s])}</a></article>`).join('');
+  $('fPrev').setAttribute('aria-label',IN().prev);$('fNext').setAttribute('aria-label',IN().next);
+}
+function syncTabs(){
+  const t=IN().tabs;let first=null,activeOk=false;
+  document.querySelectorAll('#tabBar button').forEach(b=>{const sec=$(b.dataset.p);const ok=sec&&!sec.hidden;b.hidden=!ok;b.textContent=t[b.dataset.p];if(ok&&!first)first=b.dataset.p;if(ok&&b.dataset.p===activeTab)activeOk=true});
+  if(!activeOk&&first)activeTab=first;
+  document.querySelectorAll('#tabBar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===activeTab));
+  document.querySelectorAll('#panels>section').forEach(s=>s.classList.toggle('on',s.id===activeTab));
+  if(activeTab==='daySec'&&lastX)requestAnimationFrame(()=>drawDay(lastX.day));
+}
+let activeTab='mixs';
 
 // ---------- Today, hour by hour ----------
 let dayData=[];
@@ -615,8 +759,12 @@ function drawHist(h){
     const Lb=T('yoyL');
     $('yoy').innerHTML=['load','coal','net'].map(k=>{const a=m.now[k],b=m.lastYear[k];if(a==null||b==null)return'';const ch=b?Math.round((a-b)/Math.abs(b)*100):0;return`<div><b>${fmt(a)} MW</b><span>${Lb[k]} · ${T('vs')} ${fmt(b)} MW (${m.year-1}) · <em style="color:${ch>0?'#ffb3b3':'#b9f0b9'}">${ch>0?'+':''}${ch}%</em></span></div>`}).join('');
   }else{$('yoyH').textContent='';$('yoy').innerHTML=''}
+  syncTabs();
 }
-$('tW').addEventListener('click',()=>loadHist('week'));$('tM').addEventListener('click',()=>loadHist('month'));
+$('tW').addEventListener('click',()=>loadHist('week'));
+document.querySelectorAll('#tabBar button').forEach(b=>b.addEventListener('click',()=>{activeTab=b.dataset.p;syncTabs();reveal()}));
+const fs=d=>{const c=$('facts'),w=c.firstElementChild?c.firstElementChild.getBoundingClientRect().width+14:300;c.scrollBy({left:d*w,behavior:RM?'auto':'smooth'})};$('fPrev').addEventListener('click',()=>fs(-1));$('fNext').addEventListener('click',()=>fs(1));
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('#facts')){if(e.key==='ArrowRight')fs(1);if(e.key==='ArrowLeft')fs(-1)}});$('tM').addEventListener('click',()=>loadHist('month'));
 
 let io;function reveal(){
   const els=document.querySelectorAll('.rv:not(.in)');
@@ -637,9 +785,9 @@ applyLang();
 if(DEMO){load(SAMPLE,true);loadHist('week')}
 else{
   $('badge').textContent=T('loading');$('head').innerHTML=esc(T('reading'));$('sub').textContent='';
-  document.querySelectorAll('.stats,.mixs,.say,#priceS,#offS').forEach(s=>s.style.display='none');
+  document.querySelectorAll('.stats,#tabsWrap').forEach(s=>s.style.display='none');
   auto().then(ok=>{
-    if(ok){document.querySelectorAll('.stats,.mixs,.say,#priceS,#offS').forEach(s=>s.style.display='');extras(lastX,false,(lastX.src&&lastX.src.production)||'Electricity Maps')}
+    if(ok){document.querySelectorAll('.stats,#tabsWrap').forEach(s=>s.style.display='');extras(lastX,false,(lastX.src&&lastX.src.production)||'Electricity Maps')}
     else showFail();
   });
   loadHist('week');
