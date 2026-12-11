@@ -37,6 +37,9 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
 .big b{font:900 clamp(56px,10vw,96px)/1 Archivo,sans-serif;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 40px rgba(111,227,255,.35)}
 .big span{font:800 24px Archivo,sans-serif;color:var(--cyan)}
 .cap{color:var(--mute);font-size:14px;margin-top:2px}
+.meas{display:inline-flex;flex-direction:column;gap:2px;margin:14px 0 0;padding:10px 16px;border-radius:14px;background:rgba(245,197,66,.12);border:1px solid rgba(245,197,66,.55)}
+.meas span{font-size:12px;color:var(--gold);font-weight:700;text-transform:none}
+.meas b{font:800 clamp(18px,2.6vw,22px) Archivo,sans-serif;color:#fff}
 .toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .lang{display:flex;gap:4px;background:rgba(255,255,255,.08);border-radius:999px;padding:3px}
 .lang button{min-height:34px;min-width:44px;padding:0 10px;background:transparent;color:var(--mute);font-size:13px}
@@ -49,12 +52,13 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
 <header class="hero">
   <div class="w">
     <div>
-      <div class="toprow"><span class="live"><i></i><span id="badge">Të dhëna shembull</span></span><nav class="lang" aria-label="Gjuha"><button data-l="sq">SQ</button><button data-l="en">EN</button><button data-l="de">DE</button></nav></div>
+      <div class="toprow"><span class="live"><i></i><span id="badge">Të dhëna shembull</span></span></div>
       <p id="pAlert" class="alert" hidden></p>
+      <p class="meas" id="meas" hidden><span id="measL">Matja e fundit</span><b id="measT"></b></p>
       <h1 id="head">Kosova po ndizet me <em>thëngjill</em></h1>
       <p id="sub">Duke llogaritur…</p>
       <div class="big"><b id="bigN">0</b><span>MW</span></div>
-      <div class="cap"><span data-t="consL">po shpenzohen në të gjithë Kosovën tani</span> <span id="sCons" style="opacity:.75"></span></div>
+      <div class="cap"><span data-t="consL">u shpenzuan në të gjithë Kosovën në orën e matjes</span> <span id="sCons" style="opacity:.75"></span></div>
       <p id="estN" class="cap" hidden style="color:var(--gold);margin-top:10px">Kujdes: këto shifra janë vlerësim. KOSTT nuk i ka publikuar ende të dhënat e matura për këtë orë.</p>
     </div>
     <div style="position:relative">
@@ -170,7 +174,7 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
 </style>
 <section class="mixs" id="mixs">
   <div class="w">
-    <h2 class="rv" data-t="mixH">Nga vjen rryma që prodhojmë tani</h2>
+    <h2 class="rv" data-t="mixH">Nga vjen rryma që prodhojmë</h2>
     <div id="mix" class="rv"></div>
     <div id="rows"></div>
     <div id="say"></div>
@@ -351,25 +355,25 @@ const PT={"Prishtina": [463.9, 345.8], "Prizren": [362, 491.3], "Peja": [254.4, 
 // ---------- Languages ----------
 const I18N={
 sq:{
- consL:'po shpenzohen në të gjithë Kosovën tani',prodL:'MW prodhim në Kosovë',coalL:'nga thëngjilli (Kosova A dhe B)',renL:'nga era, dielli dhe uji',
- mixH:'Nga vjen rryma që prodhojmë tani',sayH:'Me fjalë të thjeshta',priceH:'Çmimi i rrymës në bursë tani',
+ consL:'u shpenzuan në të gjithë Kosovën në orën e matjes',prodL:'MW prodhim në Kosovë',coalL:'nga thëngjilli (Kosova A dhe B)',renL:'nga era, dielli dhe uji',
+ mixH:'Nga vjen rryma që prodhojmë',sayH:'Me fjalë të thjeshta',priceH:'Çmimi i rrymës në bursë tani',
  priceNote:'Çmimi i bursës ALPEX për zonën e Kosovës. Nuk është çmimi në faturën tuaj: fatura ka edhe rrjetin, taksat dhe tarifat e rregulluara.',
  offH:'A përputhen me shifrat zyrtare?',dayH:'Dita sot, orë pas ore',daySub:'Sa shpenzon Kosova (vija e bardhë), sa prodhojnë termocentralet dhe sa importojmë. Prekni grafikun për çdo orë.',
  legLoad:'Konsumi',legCoal:'Thëngjilli (Kosova A + B)',legImp:'Importi',legExp:'Eksporti',
  cleanH:'Kur është rryma më e pastër?',cleanSub:'Pjesa e erës, diellit dhe ujit në prodhimin e Kosovës, për çdo orë të 24 orëve të fundit. Orët e gjelbra ishin më të pastrat.',cleanNote:'Burimi: Electricity Maps (pjesërisht vlerësim).',
  histH:'Ditët e fundit',tWeek:'7 ditë',tMonth:'30 ditë',histNote:'Mesatare ditore në MW. Burimi: ENTSO-E/KOSTT përmes Energy-Charts.',
  srcH:'Nga vijnë këto të dhëna',srcFoot:'Burimi i secilës shifër shënohet poshtë saj. Faqja rifreskohet çdo 10 minuta. Kufijtë në hartë: Natural Earth; vendndodhjet e centraleve dhe linjave janë të përafërta.',
- srcBody:'<p class="src"><b>1. ENTSO-E / KOSTT (burimi kryesor).</b> <a href="https://www.kostt.com">KOSTT</a>, operatori i rrjetit të Kosovës, raporton çdo orë në platformën zyrtare evropiane <a href="https://transparency.entsoe.eu">ENTSO-E</a> prodhimin e termocentraleve, konsumin dhe rrjedhat me Shqipërinë, Serbinë, Maqedoninë e Veriut dhe Malin e Zi. Këto të dhëna i marrim nga <a href="https://www.energy-charts.info">Energy-Charts</a> i Institutit Fraunhofer ISE (Gjermani).</p><p class="src"><b>2. Electricity Maps.</b> Jep prodhimin nga era, dielli dhe uji, dhe zëvendëson ENTSO-E kur ai vonohet. Kur të dhënat e matura mungojnë, i vlerëson me modele dhe faqja e shënon këtë si “Vlerësim”. <a href="https://app.electricitymaps.com/zone/XK">electricitymaps.com</a></p><p class="src"><b>3. ALPEX.</b> Bursa e energjisë Shqipëri–Kosovë, në pronësi të OST dhe KOSTT. Prej saj merret çmimi për zonën e Kosovës. <a href="https://alpex.al/market-results/">alpex.al</a></p><p class="src"><b>Vlerësimi i rryma.live.</b> Kur KOSTT vonohet, ora e tanishme llogaritet nga të dhënat e matura të fundit dhe nga ecuria e konsumit në 7 ditët e fundit. Saktësia e metodës testohet çdo herë në 3 ditët e fundit dhe tregohet në krye të faqes.</p><p class="src"><b>4. Agjencia e Statistikave të Kosovës.</b> Shifrat zyrtare mujore me të cilat krahasohen të dhënat e drejtpërdrejta. <a href="https://ask.rks-gov.net/Themes/Energy">ask.rks-gov.net</a></p>',
+ srcBody:'<p class="src"><b>1. ENTSO-E / KOSTT (burimi kryesor).</b> <a href="https://www.kostt.com">KOSTT</a>, operatori i rrjetit të Kosovës, raporton çdo orë në platformën zyrtare evropiane <a href="https://transparency.entsoe.eu">ENTSO-E</a> prodhimin e termocentraleve, konsumin dhe rrjedhat me Shqipërinë, Serbinë, Maqedoninë e Veriut dhe Malin e Zi. Këto të dhëna i marrim nga <a href="https://www.energy-charts.info">Energy-Charts</a> i Institutit Fraunhofer ISE (Gjermani).</p><p class="src"><b>2. Electricity Maps.</b> Jep prodhimin nga era, dielli dhe uji, dhe zëvendëson ENTSO-E kur ai vonohet. Kur të dhënat e matura mungojnë, i vlerëson me modele dhe faqja e shënon këtë si “Vlerësim”. <a href="https://app.electricitymaps.com/zone/XK">electricitymaps.com</a></p><p class="src"><b>3. ALPEX.</b> Bursa e energjisë Shqipëri–Kosovë, në pronësi të OST dhe KOSTT. Prej saj merret çmimi për zonën e Kosovës. <a href="https://alpex.al/market-results/">alpex.al</a></p><p class="src"><b>4. Agjencia e Statistikave të Kosovës.</b> Shifrat zyrtare mujore me të cilat krahasohen të dhënat e drejtpërdrejta. <a href="https://ask.rks-gov.net/Themes/Energy">ask.rks-gov.net</a></p>',
  fuel:{coal:'Thëngjill',wind:'Erë',solar:'Diell',hydro:'Ujë',gas:'Gaz',oil:'Naftë',biomass:'Biomasë',nuclear:'Bërthamore',geothermal:'Gjeotermale',unknown:'Të tjera','hydro discharge':'Hidro-akumulim','battery discharge':'Bateri'},
  nb:{AL:'Shqipëria',RS:'Serbia',MK:'Maqedonia e V.',ME:'Mali i Zi'},
  headCoal:'Kosova po ndizet me <em>thëngjill</em>',headMain:f=>`Burimi kryesor tani: <em>${f}</em>`,
  sub:(c,I,E)=>`${c}% e rrymës që prodhojmë vjen nga centralet Kosova A dhe B. `+(I>E?`Mungesën prej ${fmt(I-E)} MW e marrim nga fqinjët.`:E>I?`Tepricën prej ${fmt(E-I)} MW ua shesim fqinjëve.`:'Jemi në ekuilibër me fqinjët.'),
  sample:'Të dhëna shembull',est:'Vlerësim',measured:'Të dhëna të matura',hour:'ora',
- estAll:'Kujdes: këto shifra janë vlerësim. KOSTT nuk i ka publikuar ende të dhënat e matura për këtë orë.',stH:'Ora e fundit nga çdo burim:',ncB:'Vlerësim i rryma.live',otherRen:'Të tjera (ujë, erë, diell)',ncN:(m,n,a)=>`Ora ${n} është vlerësim i rryma.live. KOSTT ka publikuar të dhënat e matura deri në orën ${m}; orët pas saj i llogarisim nga mënyra si ka ndryshuar konsumi në të njëjtat orë gjatë 7 ditëve të fundit (vija me ndërprerje te “Sot”).`+(a?` Në 3 ditët e fundit kjo metodë ka gabuar mesatarisht ±${String(a.loadPct).replace('.',',')}% për konsumin.`:''),lagN:h=>`Shifrat e tanishme janë nga Electricity Maps (pjesërisht vlerësim). Të dhënat e matura të KOSTT janë publikuar deri në orën ${h}; KOSTT i publikon me disa orë vonesë.`,
+ estAll:'Kujdes: këto shifra janë vlerësim. KOSTT nuk i ka publikuar ende të dhënat e matura për këtë orë.',stH:'Ora e fundit nga çdo burim:',measL:'Matja e fundit e KOSTT',measF:d=>`ora ${hh(d)} · ${['e diel','e hënë','e martë','e mërkurë','e enjte','e premte','e shtunë'][d.getDay()]}, ${d.getDate()} ${I18N.sq.months[d.getMonth()]} ${d.getFullYear()}`,ncB:'Vlerësim i rryma.live',otherRen:'Të tjera (ujë, erë, diell)',ncN:(m,n,a)=>`Ora ${n} është vlerësim i rryma.live. KOSTT ka publikuar të dhënat e matura deri në orën ${m}; orët pas saj i llogarisim nga mënyra si ka ndryshuar konsumi në të njëjtat orë gjatë 7 ditëve të fundit (vija me ndërprerje te “Sot”).`+(a?` Në 3 ditët e fundit kjo metodë ka gabuar mesatarisht ±${String(a.loadPct).replace('.',',')}% për konsumin.`:''),lagN:h=>`Shifrat e tanishme janë nga Electricity Maps (pjesërisht vlerësim). Të dhënat e matura të KOSTT janë publikuar deri në orën ${h}; KOSTT i publikon me disa orë vonesë.`,
  estPart:'Thëngjilli, konsumi dhe rrjedhat janë të matura nga KOSTT. Era, dielli dhe uji janë vlerësim i Electricity Maps.',
  netImp:'MW import neto (blejmë)',netExp:'MW eksport neto (shesim)',src:'Burimi',src2:'burimi',
  in:'hyn',out:'del',none:'pa shkëmbim',wind:'erë',
- say:(n,ren,ib,eb)=>[`Nga 10 llamba të ndezura me rrymë të Kosovës, ${n} ndizen me thëngjill të djegur në Obiliq.`,`Era, dielli dhe uji japin ${ren}% tani. Janë të pastra, por varen nga moti.`,(ib||eb)?`${ib?`Më së shumti rrymë na vjen nga ${ib[0]}: ${fmt(ib[1])} MW.`:''} ${eb?`Më së shumti i japim ${eb[0]}: ${fmt(eb[1])} MW.`:''}`:'Tani nuk ka shkëmbim me fqinjët.'],
+ say:(n,ren,ib,eb)=>[`Nga 10 llamba të ndezura me rrymë të Kosovës, ${n} ndizen me thëngjill të djegur në Obiliq.`,`Uji, era dhe dielli dhanë ${ren}% në orën e matjes. Janë të pastra, por varen nga moti.`,(ib||eb)?`${ib?`Më së shumti rrymë na vjen nga ${ib[0]}: ${fmt(ib[1])} MW.`:''} ${eb?`Më së shumti i japim ${eb[0]}: ${fmt(eb[1])} MW.`:''}`:'Tani nuk ka shkëmbim me fqinjët.'],
  chk:(l,a,b,d)=>`<b>Kontroll i dyfishtë (${l}):</b> ENTSO-E/KOSTT ${fmt(a)} MW · Electricity Maps ${fmt(b)} MW · diferencë ${d}% ${d<=10?'(përputhen)':'(dallim i madh, shifrat duhen marrë me rezervë)'}`,
  coalW:'Thëngjilli',
  pSub:(d,a,mi,ma)=>`Sot (${d}): mesatarja ${a} €/MWh, më e lira ${mi}, më e shtrenjta ${ma}.`,
@@ -391,13 +395,13 @@ en:{
  cleanH:'When is the power cleanest?',cleanSub:'Share of wind, sun and water in Kosovo’s production, for every hour of the last 24 hours. The green hours were the cleanest.',cleanNote:'Source: Electricity Maps (partly estimated).',
  histH:'Recent days',tWeek:'7 days',tMonth:'30 days',histNote:'Daily averages in MW. Source: ENTSO-E/KOSTT via Energy-Charts.',
  srcH:'Where this data comes from',srcFoot:'The source of every number is shown under it. The page refreshes every 10 minutes. Map borders: Natural Earth; plant and grid-line positions are approximate.',
- srcBody:'<p class="src"><b>1. ENTSO-E / KOSTT (main source).</b> <a href="https://www.kostt.com">KOSTT</a>, Kosovo’s grid operator, reports every hour to the official European platform <a href="https://transparency.entsoe.eu">ENTSO-E</a>: power-plant output, consumption and flows with Albania, Serbia, North Macedonia and Montenegro. We take this data from <a href="https://www.energy-charts.info">Energy-Charts</a> by the Fraunhofer ISE institute (Germany).</p><p class="src"><b>2. Electricity Maps.</b> Provides wind, solar and hydro output and steps in when ENTSO-E is late. When measured data is missing it estimates it with models, and the page marks this as “Estimate”. <a href="https://app.electricitymaps.com/zone/XK">electricitymaps.com</a></p><p class="src"><b>3. ALPEX.</b> The Albania–Kosovo power exchange, owned by OST and KOSTT. The Kosovo-zone price comes from here. <a href="https://alpex.al/market-results/">alpex.al</a></p><p class="src"><b>rryma.live estimate.</b> When KOSTT is late, the current hour is calculated from the latest measured data and the consumption pattern of the last 7 days. The method’s accuracy is tested on the last 3 days every time and shown at the top of the page.</p><p class="src"><b>4. Kosovo Agency of Statistics.</b> The official monthly figures the live data is compared with. <a href="https://ask.rks-gov.net/Themes/Energy">ask.rks-gov.net</a></p>',
+ srcBody:'<p class="src"><b>1. ENTSO-E / KOSTT (main source).</b> <a href="https://www.kostt.com">KOSTT</a>, Kosovo’s grid operator, reports every hour to the official European platform <a href="https://transparency.entsoe.eu">ENTSO-E</a>: power-plant output, consumption and flows with Albania, Serbia, North Macedonia and Montenegro. We take this data from <a href="https://www.energy-charts.info">Energy-Charts</a> by the Fraunhofer ISE institute (Germany).</p><p class="src"><b>2. Electricity Maps.</b> Provides wind, solar and hydro output and steps in when ENTSO-E is late. When measured data is missing it estimates it with models, and the page marks this as “Estimate”. <a href="https://app.electricitymaps.com/zone/XK">electricitymaps.com</a></p><p class="src"><b>3. ALPEX.</b> The Albania–Kosovo power exchange, owned by OST and KOSTT. The Kosovo-zone price comes from here. <a href="https://alpex.al/market-results/">alpex.al</a></p><p class="src"><b>4. Kosovo Agency of Statistics.</b> The official monthly figures the live data is compared with. <a href="https://ask.rks-gov.net/Themes/Energy">ask.rks-gov.net</a></p>',
  fuel:{coal:'Coal',wind:'Wind',solar:'Solar',hydro:'Hydro',gas:'Gas',oil:'Oil',biomass:'Biomass',nuclear:'Nuclear',geothermal:'Geothermal',unknown:'Other','hydro discharge':'Hydro storage','battery discharge':'Battery'},
  nb:{AL:'Albania',RS:'Serbia',MK:'North Macedonia',ME:'Montenegro'},
  headCoal:'Kosovo runs on <em>coal</em>',headMain:f=>`Main source now: <em>${f}</em>`,
  sub:(c,I,E)=>`${c}% of the electricity we produce comes from the Kosova A and B plants. `+(I>E?`The shortfall of ${fmt(I-E)} MW comes from our neighbours.`:E>I?`We sell the surplus of ${fmt(E-I)} MW to our neighbours.`:'We are balanced with our neighbours.'),
  sample:'Sample data',est:'Estimate',measured:'Measured data',hour:'at',
- estAll:'Note: these figures are estimates. KOSTT has not yet published measured data for this hour.',stH:'Latest hour from each source:',ncB:'rryma.live estimate',otherRen:'Other (hydro, wind, solar)',ncN:(m,n,a)=>`${n} is a rryma.live estimate. KOSTT has published measured data up to ${m}; we calculate the hours after that from how consumption changed at the same hours over the last 7 days (the dashed line under “Today”).`+(a?` Over the last 3 days this method was off by ±${a.loadPct}% on average for consumption.`:''),lagN:h=>`Current figures are from Electricity Maps (partly estimated). KOSTT’s measured data is published up to ${h}; KOSTT publishes it a few hours late.`,
+ estAll:'Note: these figures are estimates. KOSTT has not yet published measured data for this hour.',stH:'Latest hour from each source:',measL:'Latest KOSTT measurement',measF:d=>`${hh(d)} · ${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]}, ${d.getDate()} ${I18N.en.months[d.getMonth()]} ${d.getFullYear()}`,ncB:'rryma.live estimate',otherRen:'Other (hydro, wind, solar)',ncN:(m,n,a)=>`${n} is a rryma.live estimate. KOSTT has published measured data up to ${m}; we calculate the hours after that from how consumption changed at the same hours over the last 7 days (the dashed line under “Today”).`+(a?` Over the last 3 days this method was off by ±${a.loadPct}% on average for consumption.`:''),lagN:h=>`Current figures are from Electricity Maps (partly estimated). KOSTT’s measured data is published up to ${h}; KOSTT publishes it a few hours late.`,
  estPart:'Coal, consumption and flows are measured by KOSTT. Wind, sun and water are Electricity Maps estimates.',
  netImp:'MW net import (we buy)',netExp:'MW net export (we sell)',src:'Source',src2:'source',
  in:'in',out:'out',none:'no exchange',wind:'wind',
@@ -423,13 +427,13 @@ de:{
  cleanH:'Wann ist der Strom am saubersten?',cleanSub:'Anteil von Wind, Sonne und Wasser an der Erzeugung im Kosovo, für jede Stunde der letzten 24 Stunden. Die grünen Stunden waren am saubersten.',cleanNote:'Quelle: Electricity Maps (teilweise geschätzt).',
  histH:'Die letzten Tage',tWeek:'7 Tage',tMonth:'30 Tage',histNote:'Tagesmittel in MW. Quelle: ENTSO-E/KOSTT über Energy-Charts.',
  srcH:'Woher diese Daten kommen',srcFoot:'Die Quelle jeder Zahl steht darunter. Die Seite aktualisiert sich alle 10 Minuten. Grenzen: Natural Earth; Lage der Kraftwerke und Leitungen ist ungefähr.',
- srcBody:'<p class="src"><b>1. ENTSO-E / KOSTT (Hauptquelle).</b> <a href="https://www.kostt.com">KOSTT</a>, der Netzbetreiber des Kosovo, meldet stündlich an die offizielle europäische Plattform <a href="https://transparency.entsoe.eu">ENTSO-E</a>: Kraftwerksleistung, Verbrauch und Flüsse mit Albanien, Serbien, Nordmazedonien und Montenegro. Wir beziehen diese Daten über <a href="https://www.energy-charts.info">Energy-Charts</a> des Fraunhofer ISE (Deutschland).</p><p class="src"><b>2. Electricity Maps.</b> Liefert Wind-, Solar- und Wasserkraft und springt ein, wenn ENTSO-E verspätet ist. Fehlen Messdaten, schätzt es sie mit Modellen; die Seite kennzeichnet das als „Schätzung“. <a href="https://app.electricitymaps.com/zone/XK">electricitymaps.com</a></p><p class="src"><b>3. ALPEX.</b> Die Strombörse Albanien–Kosovo im Besitz von OST und KOSTT. Von hier kommt der Preis für die Zone Kosovo. <a href="https://alpex.al/market-results/">alpex.al</a></p><p class="src"><b>Schätzung von rryma.live.</b> Ist KOSTT verspätet, wird die aktuelle Stunde aus den letzten Messdaten und dem Verbrauchsmuster der letzten 7 Tage berechnet. Die Genauigkeit wird jedes Mal an den letzten 3 Tagen geprüft und oben auf der Seite angezeigt.</p><p class="src"><b>4. Statistikamt des Kosovo.</b> Die offiziellen Monatszahlen, mit denen die Live-Daten verglichen werden. <a href="https://ask.rks-gov.net/Themes/Energy">ask.rks-gov.net</a></p>',
+ srcBody:'<p class="src"><b>1. ENTSO-E / KOSTT (Hauptquelle).</b> <a href="https://www.kostt.com">KOSTT</a>, der Netzbetreiber des Kosovo, meldet stündlich an die offizielle europäische Plattform <a href="https://transparency.entsoe.eu">ENTSO-E</a>: Kraftwerksleistung, Verbrauch und Flüsse mit Albanien, Serbien, Nordmazedonien und Montenegro. Wir beziehen diese Daten über <a href="https://www.energy-charts.info">Energy-Charts</a> des Fraunhofer ISE (Deutschland).</p><p class="src"><b>2. Electricity Maps.</b> Liefert Wind-, Solar- und Wasserkraft und springt ein, wenn ENTSO-E verspätet ist. Fehlen Messdaten, schätzt es sie mit Modellen; die Seite kennzeichnet das als „Schätzung“. <a href="https://app.electricitymaps.com/zone/XK">electricitymaps.com</a></p><p class="src"><b>3. ALPEX.</b> Die Strombörse Albanien–Kosovo im Besitz von OST und KOSTT. Von hier kommt der Preis für die Zone Kosovo. <a href="https://alpex.al/market-results/">alpex.al</a></p><p class="src"><b>4. Statistikamt des Kosovo.</b> Die offiziellen Monatszahlen, mit denen die Live-Daten verglichen werden. <a href="https://ask.rks-gov.net/Themes/Energy">ask.rks-gov.net</a></p>',
  fuel:{coal:'Kohle',wind:'Wind',solar:'Sonne',hydro:'Wasser',gas:'Gas',oil:'Öl',biomass:'Biomasse',nuclear:'Kernkraft',geothermal:'Geothermie',unknown:'Sonstige','hydro discharge':'Pumpspeicher','battery discharge':'Batterie'},
  nb:{AL:'Albanien',RS:'Serbien',MK:'Nordmazedonien',ME:'Montenegro'},
  headCoal:'Der Kosovo läuft mit <em>Kohle</em>',headMain:f=>`Hauptquelle jetzt: <em>${f}</em>`,
  sub:(c,I,E)=>`${c} % unseres Stroms kommt aus den Kraftwerken Kosova A und B. `+(I>E?`Die fehlenden ${fmt(I-E)} MW kommen von den Nachbarn.`:E>I?`Den Überschuss von ${fmt(E-I)} MW verkaufen wir an die Nachbarn.`:'Wir sind mit den Nachbarn ausgeglichen.'),
  sample:'Beispieldaten',est:'Schätzung',measured:'Gemessene Daten',hour:'um',
- estAll:'Hinweis: Diese Zahlen sind Schätzungen. KOSTT hat für diese Stunde noch keine Messdaten veröffentlicht.',stH:'Letzte Stunde je Quelle:',ncB:'Schätzung von rryma.live',otherRen:'Sonstige (Wasser, Wind, Sonne)',ncN:(m,n,a)=>`${n} Uhr ist eine Schätzung von rryma.live. KOSTT hat Messdaten bis ${m} Uhr veröffentlicht; die Stunden danach berechnen wir daraus, wie sich der Verbrauch zu denselben Uhrzeiten in den letzten 7 Tagen verändert hat (gestrichelte Linie unter „Heute“).`+(a?` In den letzten 3 Tagen lag diese Methode beim Verbrauch im Mittel um ±${String(a.loadPct).replace('.',',')} % daneben.`:''),lagN:h=>`Aktuelle Zahlen stammen von Electricity Maps (teilweise geschätzt). Die Messdaten von KOSTT liegen bis ${h} Uhr vor; KOSTT veröffentlicht sie mit einigen Stunden Verzögerung.`,
+ estAll:'Hinweis: Diese Zahlen sind Schätzungen. KOSTT hat für diese Stunde noch keine Messdaten veröffentlicht.',stH:'Letzte Stunde je Quelle:',measL:'Letzte Messung von KOSTT',measF:d=>`${hh(d)} Uhr · ${['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][d.getDay()]}, ${d.getDate()}. ${I18N.de.months[d.getMonth()]} ${d.getFullYear()}`,ncB:'Schätzung von rryma.live',otherRen:'Sonstige (Wasser, Wind, Sonne)',ncN:(m,n,a)=>`${n} Uhr ist eine Schätzung von rryma.live. KOSTT hat Messdaten bis ${m} Uhr veröffentlicht; die Stunden danach berechnen wir daraus, wie sich der Verbrauch zu denselben Uhrzeiten in den letzten 7 Tagen verändert hat (gestrichelte Linie unter „Heute“).`+(a?` In den letzten 3 Tagen lag diese Methode beim Verbrauch im Mittel um ±${String(a.loadPct).replace('.',',')} % daneben.`:''),lagN:h=>`Aktuelle Zahlen stammen von Electricity Maps (teilweise geschätzt). Die Messdaten von KOSTT liegen bis ${h} Uhr vor; KOSTT veröffentlicht sie mit einigen Stunden Verzögerung.`,
  estPart:'Kohle, Verbrauch und Flüsse sind von KOSTT gemessen. Wind, Sonne und Wasser sind Schätzungen von Electricity Maps.',
  netImp:'MW Nettoimport (wir kaufen)',netExp:'MW Nettoexport (wir verkaufen)',src:'Quelle',src2:'Quelle',
  in:'rein',out:'raus',none:'kein Austausch',wind:'Wind',
@@ -446,8 +450,7 @@ de:{
  yoyH:(m,y)=>`${m} ${y} im Vergleich zu ${m} ${y-1}`,yoyL:{load:'mittlerer Verbrauch',coal:'Kohle im Mittel',net:'Nettoimport im Mittel'},vs:'gegenüber',
  loading:'Daten werden geladen…',reading:'Das Netz des Kosovo wird gelesen…',fail:'Daten konnten nicht geladen werden',failH:'Daten sind gerade nicht verfügbar',failSub:'Bitte in ein paar Minuten erneut versuchen. Technischer Grund: '
 }};
-let L='sq';try{L=localStorage.getItem('rr-lang')||''}catch{}
-if(!I18N[L])L=(navigator.language||'sq').slice(0,2)==='de'?'de':(navigator.language||'').slice(0,2)==='en'?'en':'sq';
+const L='sq';
 const T=k=>I18N[L][k];
 const COL={coal:'#9aa3b5',wind:'#6fe3ff',solar:'#f5c542',hydro:'#4f8bff',gas:'#ff8a4c',oil:'#c46a3a',biomass:'#7ed27e',nuclear:'#c18cff',geothermal:'#ff6b6b',unknown:'#d0d6e6','hydro discharge':'#3d6fe0','battery discharge':'#a58cff'};
 const REN=['wind','solar','hydro','biomass','geothermal','hydro discharge'];
@@ -545,18 +548,20 @@ function bulbs(n){
 let lastX=null,lastSample=true;
 function draw(x,isSample){
   lastX=x;lastSample=isSample;
-  const F=Object.assign({},T('fuel'));const NB=T('nb');if(x.src&&x.src.productionByFuel&&x.src.productionByFuel.unknown==='rryma.live')F.unknown=T('otherRen');
+  const F=Object.assign({},T('fuel'));const NB=T('nb');const ub=x.src&&x.src.productionByFuel&&x.src.productionByFuel.unknown;if(ub==='rryma.live'||ub==='ENTSO-E/KOSTT')F.unknown=T('otherRen');
   const prod=Object.entries(x.prod).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]);
   const P0=prod.reduce((s,e)=>s+e[1],0);
   let I=Object.values(x.imp).reduce((s,v)=>s+Math.max(0,v),0),E=Object.values(x.exp).reduce((s,v)=>s+Math.max(0,v),0);
   if(x.nc&&typeof x.nc.netImport==='number'){const n=x.nc.netImport;I=Math.max(0,n);E=Math.max(0,-n)}
-  const C=x.cons!=null?x.cons:P0+I-E,coal=x.prod.coal||0,ren=prod.filter(e=>REN.includes(e[0])).reduce((s,e)=>s+e[1],0);
+  const C=x.cons!=null?x.cons:P0+I-E,coal=x.prod.coal||0,ren=prod.filter(e=>REN.includes(e[0])||(e[0]==='unknown'&&F.unknown===T('otherRen'))).reduce((s,e)=>s+e[1],0);
   const pc=v=>P0?Math.round(v/P0*100):0,top=prod[0];
   $('head').innerHTML=coal/P0>.5?T('headCoal'):T('headMain')(esc(F[top[0]].toLowerCase()));
   $('sub').textContent=T('sub')(pc(coal),I,E);
   const SP=(x.src&&x.src.production)||'Electricity Maps',bf=(x.src&&x.src.productionByFuel)||{};
   const dt=x.t?new Date(x.t):null;
-  $('badge').textContent=isSample?T('sample'):(x.nc?T('ncB'):x.est&&bf.coal!=='ENTSO-E/KOSTT'?T('est'):T('measured'))+(dt?` · ${T('hour')} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}, ${dt.getDate()}.${dt.getMonth()+1}`:'');
+  const mT=x.measuredTime?new Date(x.measuredTime):dt;$('meas').hidden=isSample||!mT;
+  if(mT){$('measL').textContent=T('measL');$('measT').textContent=T('measF')(mT)}
+  $('badge').textContent=isSample?T('sample'):(x.nc?T('ncB'):x.est&&bf.coal!=='ENTSO-E/KOSTT'?T('est'):T('measured'))+' · KOSTT / ENTSO-E';
   const mt=x.measuredTime&&new Date(x.measuredTime),lag=mt&&dt&&(dt-mt)>90*60e3;
   $('estN').hidden=isSample||!(x.nc||lag||(x.est&&bf.coal!=='ENTSO-E/KOSTT'));
   $('estN').textContent=x.nc?T('ncN')(hh(new Date(x.nc.measuredTime)),hh(dt),x.nc.accuracy):lag?T('lagN')(String(mt.getHours()).padStart(2,'0')+':00'):T('estAll');
@@ -788,7 +793,7 @@ async function get(u){try{const r=await fetch(u,{cache:'no-store'});const ct=r.h
 async function auto(){for(const u of['api/data','api/power.php']){const d=await get(u);if(d&&load(d,false))return true}return false}
 let failed=false;
 function showFail(){failed=true;$('badge').textContent=T('fail');$('head').innerHTML=esc(T('failH'));$('sub').textContent=T('failSub')+lastErr;$('bigN').textContent='–'}
-document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{L=b.dataset.l;try{localStorage.setItem('rr-lang',L)}catch{}applyLang();if(lastX)draw(lastX,lastSample);else if(failed)showFail();if(histData[histRange])drawHist(histData[histRange])}));
+
 applyLang();
 if(DEMO){load(SAMPLE,true);loadHist('week')}
 else{

@@ -91,6 +91,9 @@ async function fromEnergyCharts() {
     const coalS = pick(/lignite|coal/i), loadS = pick(/^load$/i), tradeS = pick(/cross border/i);
     out.day = (d.unix_seconds || []).map((s, k) => ({ t: s * 1000, coal: coalS[k], load: loadS[k], trade: tradeS[k] }))
       .filter(r => typeof r.load === 'number' || typeof r.coal === 'number');
+    // same measured hour: everything not covered by coal and net import = other domestic sources (hydro, wind, solar)
+    const lastRow = out.day.filter(r => typeof r.load === 'number' && typeof r.coal === 'number' && typeof r.trade === 'number').pop();
+    if (lastRow && now - lastRow.t < 8 * 3600e3) { const o = lastRow.load - lastRow.coal - lastRow.trade; if (o > 0) out.production.unknown = o; }
     if (tmax) { out.time = new Date(tmax).toISOString();
     } else out.errors.push('Energy-Charts: prodhimi i vonuar');
   } catch (e) { out.errors.push('Energy-Charts prodhimi: ' + e.message); }
@@ -241,7 +244,7 @@ async function build() {
     fromAlpex().catch(e => ({ error: e.message })),
     fromEMHistory().catch(() => null)
   ]);
-  const nc = await nowcast().catch(() => null);
+  const nc = null; // estimates switched off: the site shows KOSTT's latest measurements only
   const official = (() => { try { return JSON.parse(read('data/official.json')); } catch (e) { return null; } })();
   const ecHas = sum(ec.production) > 0;
   const emOk = em && em.production && sum(em.production) > 0;
