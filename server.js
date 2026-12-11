@@ -17,6 +17,20 @@ const TTL = 10 * 60 * 1000;
 const EM_URL = process.env.ELECTRICITYMAPS_URL || 'https://api.electricitymaps.com/v3/power-breakdown/latest?zone=XK';
 
 const read = f => { try { return fs.readFileSync(path.join(__dirname, f)); } catch (e) { return null; } };
+// Token fallback: if the environment variable is missing, read it from energjia-config.php
+// (the file from the PHP setup, kept outside the website folder) – up to three folders above this one, or the home folder.
+(function tokenFromFile() {
+  if (process.env.ELECTRICITYMAPS_TOKEN) return;
+  const os = require('os');
+  const dirs = [__dirname, path.dirname(__dirname), path.dirname(path.dirname(__dirname)), path.dirname(path.dirname(path.dirname(__dirname))), os.homedir()];
+  for (const d of dirs) {
+    try {
+      const s = fs.readFileSync(path.join(d, 'energjia-config.php'), 'utf8');
+      const m = s.match(/['"]token['"]\s*=>\s*['"]([^'"]+)['"]/);
+      if (m) { process.env.ELECTRICITYMAPS_TOKEN = m[1].trim(); console.log('Tokeni u lexua nga ' + path.join(d, 'energjia-config.php')); return; }
+    } catch (e) { /* try the next folder */ }
+  }
+})();
 const page = read('index.html') || Buffer.from('index.html mungon');
 
 // ---------- HTTP helper (follows redirects, no dependencies) ----------
