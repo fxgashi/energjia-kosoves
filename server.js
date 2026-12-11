@@ -241,6 +241,7 @@ async function build() {
     fromAlpex().catch(e => ({ error: e.message })),
     fromEMHistory().catch(() => null)
   ]);
+  const nc = await nowcast().catch(() => null);
   const official = (() => { try { return JSON.parse(read('data/official.json')); } catch (e) { return null; } })();
   const ecHas = sum(ec.production) > 0;
   const emOk = em && em.production && sum(em.production) > 0;
@@ -248,18 +249,24 @@ async function build() {
   const ecAge = ec.time ? Date.now() - Date.parse(ec.time) : Infinity;
   const emTime = em && em.time ? Date.parse(em.time) : 0;
   const ecOk = ecHas && (ecAge < 2 * 3600e3 || !emOk || emTime <= Date.parse(ec.time));
-  if (!ecOk && !emOk) throw new Error('Asnjë burim nuk u përgjigj: ' + [ec.error].concat(ec.errors || [], [em.error]).filter(Boolean).join('; '));
+  // No source has the current hour: rryma.live's nowcast built on KOSTT's measured data leads instead
+  const useNc = !!nc && !(ecHas && ecAge < 90 * 60e3) && !(emOk && emTime >= Date.parse(nc.time));
+  if (!ecOk && !emOk && !useNc) throw new Error('Asnjë burim nuk u përgjigj: ' + [ec.error].concat(ec.errors || [], [em.error]).filter(Boolean).join('; '));
 
   // Production: measured ENTSO-E/KOSTT values (via Energy-Charts) first; fuels it does not report come from Electricity Maps
   const production = {}, prodSource = {};
   if (emOk) Object.keys(em.production).forEach(f => { production[f] = em.production[f]; prodSource[f] = 'Electricity Maps'; });
   if (ecOk) Object.keys(ec.production).forEach(f => { production[f] = ec.production[f]; prodSource[f] = 'ENTSO-E/KOSTT'; });
+  if (useNc) {
+    if (nc.coal != null) { production.coal = nc.coal; prodSource.coal = 'rryma.live'; }
+    if (!emOk && nc.other > 0) { production.unknown = nc.other; prodSource.unknown = 'rryma.live'; }
+  }
   const used = [...new Set(Object.values(prodSource))];
 
   // Flows: Energy-Charts (all four neighbours) first, Electricity Maps otherwise
   const imports = {}, exports = {}, flowSource = {};
   ['AL', 'MK', 'ME', 'RS'].forEach(c => {
-    if (ecOk && c in ec.imports) { imports[c] = ec.imports[c]; exports[c] = ec.exports[c]; flowSource[c] = 'ENTSO-E/KOSTT'; }
+    if ((ecOk || useNc) && c in ec.imports) { imports[c] = ec.imports[c]; exports[c] = ec.exports[c]; flowSource[c] = 'ENTSO-E/KOSTT'; }
     else if (emOk && (c in em.imports || c in em.exports)) {
       const n = (em.imports[c] || 0) - (em.exports[c] || 0);
       imports[c] = Math.max(0, n); exports[c] = Math.max(0, -n); flowSource[c] = 'Electricity Maps';
@@ -267,7 +274,8 @@ async function build() {
   });
 
   let consumption, consSource;
-  if (ecOk && ec.consumption != null) { consumption = ec.consumption; consSource = 'ENTSO-E/KOSTT'; }
+  if (useNc) { consumption = nc.load; consSource = 'rryma.live'; }
+  else if (ecOk && ec.consumption != null) { consumption = ec.consumption; consSource = 'ENTSO-E/KOSTT'; }
   else if (emOk && em.consumption != null) { consumption = em.consumption; consSource = 'Electricity Maps'; }
   else { consumption = sum(production) + sum(imports) - sum(exports); consSource = 'llogaritur'; }
 
@@ -279,11 +287,12 @@ async function build() {
   }
   return {
     updated: new Date().toISOString(),
-    time: ecOk ? ec.time : em.time,
+    time: useNc ? nc.time : ecOk ? ec.time : em.time,
     measuredTime: ecHas ? ec.time : null,
     sourceTimes: { kostt: ec.time || null, electricitymaps: (em && em.time) || null, electricitymapsError: (em && em.error) || null, alpex: px && !px.error ? px.date : null },
     production, imports, exports, consumption,
-    estimated: used.indexOf('Electricity Maps') >= 0 && !!(em && em.estimated),
+    estimated: useNc || (used.indexOf('Electricity Maps') >= 0 && !!(em && em.estimated)),
+    nowcast: useNc ? { gapHours: nc.gapHours, measuredTime: nc.measuredTime, netImport: nc.netImport, accuracy: nc.accuracy, series: nc.series } : null,
     sources: { production: used.join(' + '), productionByFuel: prodSource, consumption: consSource, flows: flowSource },
     check,
     price: px && !px.error ? px : null,
@@ -300,6 +309,68 @@ async function data() {
   try { cache = { at: Date.now(), data: await build() }; }
   catch (e) { if (!cache.data) throw e; } // keep the last good answer if everything fails
   return cache.data;
+}
+
+// ---------- Nowcast: an estimate for the current hour, from KOSTT's measured data ----------
+// load(now) = load(last measured) × median over the past 7 days of load(same clock hour) / load(same clock hour as last measured)
+// coal(now) = coal(last measured)        (lignite units run steadily)
+// net import(now) = net import(last) + change in load − change in coal
+// Accuracy is measured by running the same method on the last 3 days, where the real values are known.
+async function ecHourly(start, end) {
+  const r = await get(EC + '/public_power?country=xk&start=' + start + '&end=' + end);
+  if (r.status !== 200) throw new Error('Energy-Charts ' + r.status);
+  const d = JSON.parse(r.body), types = d.production_types || [];
+  const pick = re => { const x = types.find(y => re.test(y.name)); return x ? x.data : []; };
+  const coal = pick(/lignite|coal/i), load = pick(/^load$/i), trade = pick(/cross border/i), m = new Map();
+  (d.unix_seconds || []).forEach((s, k) => { if (typeof load[k] === 'number') m.set(s * 1000, { t: s * 1000, load: load[k], coal: typeof coal[k] === 'number' ? coal[k] : null, trade: typeof trade[k] === 'number' ? trade[k] : null }); });
+  return m;
+}
+const median = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null; };
+function predictLoad(m, base, target) {
+  const rs = [];
+  for (let d = 1; d <= 7; d++) {
+    const a = m.get(base - d * 86400e3), b = m.get(target - d * 86400e3);
+    if (a && b && a.load > 0) rs.push(b.load / a.load);
+  }
+  const bl = m.get(base);
+  return rs.length >= 4 && bl ? bl.load * median(rs) : null;
+}
+let ncCache = { at: 0, data: null };
+async function nowcast() {
+  if (ncCache.at && Date.now() - ncCache.at < 10 * 60e3) return ncCache.data;
+  const now = new Date(), from = new Date(now.getTime() - 11 * 86400e3);
+  const m = await ecHourly(isoDay(from), isoDay(now));
+  const times = [...m.keys()].sort((a, b) => a - b);
+  const last = times[times.length - 1];
+  const target = Math.floor(now.getTime() / 3600e3) * 3600e3;
+  const gap = last ? Math.round((target - last) / 3600e3) : 0;
+  let out = null;
+  if (last && gap >= 1 && gap <= 8) {
+    const L = m.get(last), series = [];
+    for (let h = 1; h <= gap; h++) {
+      const tt = last + h * 3600e3, load = predictLoad(m, last, tt);
+      if (load == null) break;
+      series.push({ t: tt, load, coal: L.coal, trade: L.trade != null ? L.trade + (load - L.load) : null });
+    }
+    if (series.length === gap) {
+      const errs = [], ierr = [];
+      for (const tt of times) {
+        if (tt < last - 3 * 86400e3) continue;
+        const base = tt - gap * 3600e3, b = m.get(base), real = m.get(tt);
+        if (!b || !real) continue;
+        const pr = predictLoad(m, base, tt);
+        if (pr == null) continue;
+        errs.push(Math.abs(pr - real.load) / real.load);
+        if (b.trade != null && real.trade != null) ierr.push(Math.abs((b.trade + (pr - b.load)) - real.trade));
+      }
+      const S = series[series.length - 1];
+      out = { time: new Date(target).toISOString(), measuredTime: new Date(last).toISOString(), gapHours: gap,
+        load: S.load, coal: S.coal, netImport: S.trade, other: Math.max(0, L.load - (L.coal || 0) - (L.trade || 0)), series,
+        accuracy: errs.length ? { loadPct: Math.round(median(errs) * 1000) / 10, importMW: ierr.length ? Math.round(median(ierr)) : null, samples: errs.length } : null };
+    }
+  }
+  ncCache = { at: Date.now(), data: out };
+  return out;
 }
 
 // ---------- History (Energy-Charts, hourly → daily averages) ----------

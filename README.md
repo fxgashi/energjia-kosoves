@@ -23,6 +23,8 @@ Faqe në shqip që e shpjegon thjesht energjinë elektrike të Kosovës: sa prod
 | ALPEX | çmimi i bursës për zonën e Kosovës, për çdo orë | çmimi |
 | Agjencia e Statistikave (data/official.json) | shifrat zyrtare mujore | krahasim/verifikim |
 
+**Vlerësimi i orës së tanishme (nowcast).** KOSTT i publikon të dhënat me disa orë vonesë. Për orët që mungojnë, `server.js` llogarit: konsumi = konsumi i fundit i matur × mediana e ndryshimit mes të njëjtave orë në 7 ditët e fundit; thëngjilli = vlera e fundit e matur; importi neto = importi i fundit + ndryshimi i konsumit. Saktësia testohet çdo herë në 3 ditët e fundit dhe shfaqet në faqe.
+
 Faqja krahason thëngjillin sipas dy burimeve të para ("kontroll i dyfishtë").
 `/api/history?range=week|month` kthen mesataret ditore dhe krahasimin me të njëjtin muaj të vitit të kaluar (Energy-Charts).
 `/api/power.php` kthen ende përgjigjen e papërpunuar të Electricity Maps.
