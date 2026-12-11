@@ -1,0 +1,6 @@
+{
+  "name": "energjia-kosoves",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" }
+}
