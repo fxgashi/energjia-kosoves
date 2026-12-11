@@ -2,13 +2,12 @@
   "name": "energjia-kosoves",
   "version": "1.0.0",
   "private": true,
-  "type": "module",
   "description": "Energjia e Kosovës tani – faqe e animuar me të dhëna nga Electricity Maps",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=14"
   }
 }
