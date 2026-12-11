@@ -72,6 +72,11 @@ async function fromEnergyCharts() {
       const f = ecFuel(x.name);
       if (f && v >= 0) out.production[f] = (out.production[f] || 0) + v;
     });
+    // today's hourly series for the 24h chart
+    const pick = re => { const x = types.find(y => re.test(y.name)); return x ? x.data : []; };
+    const coalS = pick(/lignite|coal/i), loadS = pick(/^load$/i), tradeS = pick(/cross border/i);
+    out.day = (d.unix_seconds || []).map((s, k) => ({ t: s * 1000, coal: coalS[k], load: loadS[k], trade: tradeS[k] }))
+      .filter(r => typeof r.load === 'number' || typeof r.coal === 'number');
     if (tmax) { out.time = new Date(tmax).toISOString();
     } else out.errors.push('Energy-Charts: prodhimi i vonuar');
   } catch (e) { out.errors.push('Energy-Charts prodhimi: ' + e.message); }
@@ -113,6 +118,22 @@ async function fromEM() {
     method: d.estimationMethod || null,
     time: d.datetime || null
   };
+}
+
+// Electricity Maps – last 24 hours, for the cleanest hours
+const REN = ['wind', 'solar', 'hydro', 'biomass', 'geothermal'];
+async function fromEMHistory() {
+  if (!process.env.ELECTRICITYMAPS_TOKEN) return null;
+  const url = EM_URL.replace('/latest', '/history');
+  const r = await get(url, { 'auth-token': process.env.ELECTRICITYMAPS_TOKEN });
+  if (r.status !== 200) return null;
+  const d = JSON.parse(r.body);
+  return (d.history || d.data || []).map(h => {
+    const p = h.powerProductionBreakdown || {};
+    let ren = 0, tot = 0;
+    Object.keys(p).forEach(k => { const v = p[k]; if (typeof v === 'number' && v > 0) { tot += v; if (REN.indexOf(k) >= 0) ren += v; } });
+    return { t: Date.parse(h.datetime), ren, tot, share: tot ? ren / tot : null, est: !!h.isEstimated };
+  }).filter(h => h.t && h.tot);
 }
 
 // ---------- 3. ALPEX day-ahead price (Kosovo zone) ----------
@@ -168,10 +189,11 @@ const sum = o => Object.keys(o || {}).reduce((a, k) => a + (o[k] || 0), 0);
 let cache = { at: 0, data: null, emRaw: null };
 
 async function build() {
-  const [ec, em, px] = await Promise.all([
+  const [ec, em, px, emh] = await Promise.all([
     fromEnergyCharts().catch(e => ({ error: e.message, production: {}, imports: {}, exports: {}, errors: [] })),
     fromEM().catch(e => ({ error: e.message })),
-    fromAlpex().catch(e => ({ error: e.message }))
+    fromAlpex().catch(e => ({ error: e.message })),
+    fromEMHistory().catch(() => null)
   ]);
   const official = (() => { try { return JSON.parse(read('data/official.json')); } catch (e) { return null; } })();
   const ecOk = sum(ec.production) > 0;
@@ -214,6 +236,8 @@ async function build() {
     check,
     price: px && !px.error ? px : null,
     official,
+    day: ec.day || [],
+    clean: emh && emh.length ? emh : null,
     notes: [ec.error, em && em.error, px && px.error].concat(ec.errors || []).filter(Boolean),
     _emRaw: emOk ? em.raw : null
   };
@@ -226,6 +250,45 @@ async function data() {
   return cache.data;
 }
 
+// ---------- History (Energy-Charts, hourly → daily averages) ----------
+const histCache = {};
+const isoDay = d => { const p = cetParts(d); return p.year + '-' + pad2(p.month) + '-' + pad2(p.day); };
+const pad2 = n => String(n).padStart(2, '0');
+async function ecRange(start, end) {
+  const r = await get(EC + '/public_power?country=xk&start=' + start + '&end=' + end);
+  if (r.status !== 200) throw new Error('Energy-Charts ' + r.status);
+  const d = JSON.parse(r.body), types = d.production_types || [];
+  const pick = re => { const x = types.find(y => re.test(y.name)); return x ? x.data : []; };
+  const coal = pick(/lignite|coal/i), load = pick(/^load$/i), trade = pick(/cross border/i);
+  const days = {};
+  (d.unix_seconds || []).forEach((s, k) => {
+    const key = isoDay(new Date(s * 1000));
+    const g = days[key] || (days[key] = { coal: [], load: [], imp: [] });
+    if (typeof coal[k] === 'number') g.coal.push(coal[k]);
+    if (typeof load[k] === 'number') g.load.push(load[k]);
+    if (typeof trade[k] === 'number') g.imp.push(trade[k]);
+  });
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  return Object.keys(days).sort().map(k => ({ day: k, coal: avg(days[k].coal), load: avg(days[k].load), net: avg(days[k].imp), hours: days[k].load.length }));
+}
+async function history(range) {
+  const key = range;
+  if (histCache[key] && Date.now() - histCache[key].at < 3600e3) return histCache[key].data;
+  const n = range === 'month' ? 30 : 7;
+  const today = new Date(), from = new Date(today.getTime() - (n - 1) * 86400e3);
+  const days = await ecRange(isoDay(from), isoDay(today));
+  // same month last year: month-to-date vs the same dates one year earlier
+  const p = cetParts(today);
+  const m0 = p.year + '-' + pad2(p.month) + '-01', mNow = isoDay(today);
+  const ly = (p.year - 1) + '-' + pad2(p.month) + '-01', lyEnd = (p.year - 1) + mNow.slice(4);
+  const [thisM, lastM] = await Promise.all([ecRange(m0, mNow), ecRange(ly, lyEnd)]);
+  const mean = (arr, f) => { const v = arr.map(x => x[f]).filter(x => typeof x === 'number'); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const sumUp = arr => ({ coal: mean(arr, 'coal'), load: mean(arr, 'load'), net: mean(arr, 'net'), days: arr.length });
+  const data = { range, days, month: { year: p.year, month: p.month, now: sumUp(thisM), lastYear: sumUp(lastM) }, source: 'ENTSO-E/KOSTT përmes Energy-Charts' };
+  histCache[key] = { at: Date.now(), data };
+  return data;
+}
+
 // ---------- Server ----------
 const json = (res, status, obj) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' }); res.end(typeof obj === 'string' ? obj : JSON.stringify(obj)); };
 
@@ -234,6 +297,11 @@ const server = http.createServer((req, res) => {
   if (p === '/api/data') {
     data().then(d => { const o = Object.assign({}, d); delete o._emRaw; json(res, 200, o); })
       .catch(e => json(res, 502, { error: e.message }));
+    return;
+  }
+  if (p === '/api/history') {
+    const range = /range=month/.test(req.url) ? 'month' : 'week';
+    history(range).then(d => json(res, 200, d)).catch(e => json(res, 502, { error: e.message }));
     return;
   }
   if (p === '/api/power' || p === '/api/power.php') { // raw Electricity Maps answer, kept for compatibility

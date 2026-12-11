@@ -2,6 +2,16 @@
 
 Faqe në shqip që e shpjegon thjesht energjinë elektrike të Kosovës: sa prodhohet, nga cilat burime, dhe sa shkëmbehet me Shqipërinë, Serbinë, Maqedoninë e Veriut dhe Malin e Zi. Hartë e vërtetë e Kosovës (Natural Earth), rrjedha të animuara, centrale që pulsojnë.
 
+## Çka ka faqja
+
+- Harta e animuar, shifrat kryesore dhe burimi poshtë secilës
+- Dita sot, orë pas ore (konsumi, thëngjilli, importi/eksporti)
+- Çmimi i bursës ALPEX me paralajmërim kur është ≥150 €/MWh ose ≤60 €/MWh
+- Orët më të pastra (era, dielli, uji) të 24 orëve të fundit
+- Historia 7/30 ditë dhe krahasimi me të njëjtin muaj të vitit të kaluar
+- Krahasimi me shifrat zyrtare mujore të ASK
+- Shqip, English, Deutsch
+
 ## Si funksionon
 
 `server.js` kombinon katër burime në një përgjigje te `/api/data` (rifreskim çdo 10 minuta):
@@ -14,6 +24,7 @@ Faqe në shqip që e shpjegon thjesht energjinë elektrike të Kosovës: sa prod
 | Agjencia e Statistikave (data/official.json) | shifrat zyrtare mujore | krahasim/verifikim |
 
 Faqja krahason thëngjillin sipas dy burimeve të para ("kontroll i dyfishtë").
+`/api/history?range=week|month` kthen mesataret ditore dhe krahasimin me të njëjtin muaj të vitit të kaluar (Energy-Charts).
 `/api/power.php` kthen ende përgjigjen e papërpunuar të Electricity Maps.
 
 ### Variablat e mjedisit (Hostinger → Node.js → Environment variables)
