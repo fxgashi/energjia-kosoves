@@ -4,10 +4,32 @@ Faqe në shqip që e shpjegon thjesht energjinë elektrike të Kosovës: sa prod
 
 ## Si funksionon
 
-- `index.html` – faqja (një skedar).
-- `server.js` – server i vogël Node.js: shërben faqen dhe thërret Electricity Maps me tokenin në server (`/api/power.php`). Ruan përgjigjen 10 minuta; nëse API bie, shfaq përgjigjen e fundit të mirë.
-- `api/power.php` – i njëjti proxy në PHP, për hosting të zakonshëm pa Node.js.
-- Faqja e rifreskon veten çdo 10 minuta. Pa përgjigje nga API, shfaq të dhëna shembull (të shënuara si të tilla).
+`server.js` kombinon katër burime në një përgjigje te `/api/data` (rifreskim çdo 10 minuta):
+
+| Burimi | Çfarë jep | Roli |
+|---|---|---|
+| ENTSO-E Transparency (raportuar nga KOSTT) | prodhimi sipas burimit, konsumi, rrjedhat me AL, MK, ME | burimi kryesor |
+| Electricity Maps | e njëjta + rrjedhat me Serbinë + vlerësime | rezervë kur ENTSO-E vonohet |
+| ALPEX | çmimi i bursës për zonën e Kosovës, për çdo orë | çmimi |
+| Agjencia e Statistikave (data/official.json) | shifrat zyrtare mujore | krahasim/verifikim |
+
+Kur janë aktive të dy burimet e para, faqja tregon edhe diferencën mes tyre ("kontroll i dyfishtë").
+`/api/power.php` kthen ende përgjigjen e papërpunuar të Electricity Maps.
+
+### Variablat e mjedisit (Hostinger → Node.js → Environment variables)
+
+- `ELECTRICITYMAPS_TOKEN` – tokeni i Electricity Maps
+- `ENTSOE_TOKEN` – tokeni i ENTSO-E (falas; shih më poshtë). Pa të, faqja përdor Electricity Maps.
+
+### Tokeni i ENTSO-E
+
+1. Regjistrohu në https://transparency.entsoe.eu dhe verifiko email-in.
+2. Dërgo email te transparency@entsoe.eu me subjekt `RESTful API access` dhe në trup email-in me të cilin je regjistruar.
+3. Pas konfirmimit (deri në 3 ditë pune): My Account Settings → Generate token.
+
+### Përditësimi mujor
+
+Kur ASK publikon raportin e ri mujor të energjisë, ndrysho `data/official.json` (muaji, orët e muajit, GWh).
 
 ## Vendosja në Hostinger (Node.js nga GitHub)
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Energjia e Kosovës tani</title>
-<meta name="claude:search" content="Panel i animuar në shqip që tregon energjinë elektrike të Kosovës: hartë e vërtetë e Kosovës me centralet që pulsojnë dhe rrjedha rryme të lëvizshme me Shqipërinë, Serbinë, Maqedoninë e Veriut dhe Malin e Zi. Shifra që numërojnë, shirit i burimeve dhe shpjegime të thjeshta. Të dhënat vijnë nga Electricity Maps (ENTSO-E/KOSTT) dhe rifreskohen çdo 10 minuta.">
+<meta name="claude:search" content="Panel i animuar në shqip që tregon energjinë elektrike të Kosovës: hartë e vërtetë e Kosovës me centralet që pulsojnë dhe rrjedha rryme të lëvizshme me Shqipërinë, Serbinë, Maqedoninë e Veriut dhe Malin e Zi. Shifra që numërojnë, shirit i burimeve dhe shpjegime të thjeshta. Kombinon ENTSO-E (KOSTT), Electricity Maps, çmimin e bursës ALPEX dhe shifrat zyrtare të Agjencisë së Statistikave.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -45,7 +45,7 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
       <h1 id="head">Kosova po ndizet me <em>thëngjill</em></h1>
       <p id="sub">Duke llogaritur…</p>
       <div class="big"><b id="bigN">0</b><span>MW</span></div>
-      <div class="cap">po shpenzohen në të gjithë Kosovën tani</div>
+      <div class="cap">po shpenzohen në të gjithë Kosovën tani <span id="sCons" style="opacity:.75"></span></div>
       <p id="estN" class="cap" hidden style="color:var(--gold);margin-top:10px">Kujdes: këto shifra janë vlerësim. KOSTT nuk i ka publikuar ende të dhënat e matura për këtë orë.</p>
     </div>
     <div style="position:relative">
@@ -91,14 +91,15 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
 .st{border-top:3px solid var(--gold);padding-top:10px}
 .st b{display:block;font:900 clamp(28px,4.4vw,40px)/1.05 Archivo,sans-serif;font-variant-numeric:tabular-nums}
 .st span{color:var(--mute);font-size:14px}
+.chip{display:block;margin-top:6px;font-size:12px;color:var(--mute);opacity:.85}
 .st:nth-child(3){border-color:var(--cyan)}.st:nth-child(3) b{color:var(--cyan)}
 </style>
 <section class="stats">
   <div class="w">
-    <div class="st rv"><b id="fProd">0</b><span>MW prodhim në Kosovë</span></div>
+    <div class="st rv"><b id="fProd">0</b><span>MW prodhim në Kosovë</span><small class="chip" id="sProd"></small></div>
     <div class="st rv"><b id="fCoal">0%</b><span>nga thëngjilli (Kosova A dhe B)</span></div>
     <div class="st rv"><b id="fRen">0%</b><span>nga era, dielli dhe uji</span></div>
-    <div class="st rv"><b id="fNet">0</b><span id="fNetL">MW bilanci me fqinjët</span></div>
+    <div class="st rv"><b id="fNet">0</b><span id="fNetL">MW bilanci me fqinjët</span><small class="chip" id="sFlow"></small></div>
   </div>
 </section>
 
@@ -140,6 +141,50 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
 </section>
 
 <style>
+.price{background:var(--bg);padding:46px 0}
+.price .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px;align-items:end}
+@media(max-width:820px){.price .w{grid-template-columns:minmax(0,1fr)}}
+.price h2{font-size:clamp(26px,4vw,40px)}
+.pnow{font:900 clamp(48px,8vw,76px)/1 Archivo,sans-serif;color:var(--gold);margin-top:14px;font-variant-numeric:tabular-nums}
+.pnow small{font:700 20px Inter,sans-serif;color:var(--mute);margin-left:6px}
+#pbars{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;align-items:end;height:170px}
+#pbars i{display:block;background:rgba(111,227,255,.45);border-radius:4px 4px 0 0;height:0;transition:height 1s cubic-bezier(.2,.8,.2,1)}
+#pbars i.now{background:var(--gold);box-shadow:0 0 18px rgba(245,197,66,.6)}
+.paxis{display:grid;grid-template-columns:repeat(4,1fr);font-size:12px;color:var(--mute);margin-top:6px}
+</style>
+<section class="price" id="priceS" hidden>
+  <div class="w">
+    <div>
+      <h2 class="rv">Çmimi i rrymës në bursë tani</h2>
+      <div class="pnow rv"><span id="pNow">–</span><small>€/MWh</small></div>
+      <p class="cap rv" id="pSub"></p>
+      <p class="m">Çmimi i bursës ALPEX për zonën e Kosovës. Nuk është çmimi në faturën tuaj: fatura ka edhe rrjetin, taksat dhe tarifat e rregulluara.</p>
+    </div>
+    <div class="rv"><div id="pbars" aria-label="Çmimi për çdo orë të sotme"></div><div class="paxis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span></div></div>
+  </div>
+</section>
+
+<style>
+.off{background:var(--deep);padding:46px 0}
+.off h2{font-size:clamp(26px,4vw,40px);max-width:24ch}
+#offRows{display:grid;gap:16px;margin-top:22px}
+.orow{display:grid;grid-template-columns:11em minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:560px){.orow{grid-template-columns:minmax(0,1fr)}}
+.orow b{font-weight:700}
+.ob{display:grid;gap:5px}
+.ob div{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.ob i{display:block;height:12px;border-radius:6px;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1);flex:none}
+.ob .a{background:var(--cyan)}.ob .z{background:var(--gold)}
+</style>
+<section class="off" id="offS" hidden>
+  <div class="w">
+    <h2 class="rv">A përputhen me shifrat zyrtare?</h2>
+    <p class="src" id="offSub" style="margin-top:12px"></p>
+    <div id="offRows"></div>
+  </div>
+</section>
+
+<style>
 .cfg{padding:44px 0 56px;background:var(--deep)}
 .src{max-width:70ch;margin:0 0 12px;font-size:16px;color:var(--mute)}
 .src a{color:var(--cyan);text-underline-offset:3px}.src b{color:var(--gold)}
@@ -147,9 +192,12 @@ button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:va
 <section class="cfg">
   <div class="w">
     <h2 style="font-size:clamp(22px,3.4vw,30px);margin-bottom:12px">Nga vijnë këto të dhëna</h2>
-    <p class="src">Shifrat merren nga <a href="https://app.electricitymaps.com/zone/XK">Electricity Maps</a>, platformë ndërkombëtare për të dhënat e rrjeteve elektrike, e përdorur edhe nga Google, Cisco dhe Samsung. Për Kosovën, Electricity Maps i merr të dhënat nga <a href="https://transparency.entsoe.eu">ENTSO-E</a>, rrjeti evropian i operatorëve të sistemit, ku i raporton <a href="https://www.kostt.com">KOSTT</a>, operatori i rrjetit të Kosovës.</p>
-    <p class="src">Faqja rifreskohet çdo 10 minuta. Kur KOSTT nuk i ka publikuar ende të dhënat e matura, Electricity Maps i vlerëson me modele dhe faqja e shënon këtë si <b>“Vlerësim”</b>.</p>
-    <p class="src">Për shifrat zyrtare mujore (prodhimi, importi, eksporti), shiko raportet e <a href="https://ask.rks-gov.net">Agjencisë së Statistikave të Kosovës</a> dhe të <a href="https://www.ero-ks.org">Zyrës së Rregullatorit për Energji (ZRrE)</a>.</p>
+    <p class="src"><b>1. ENTSO-E (burimi kryesor).</b> Platforma zyrtare evropiane e transparencës, ku <a href="https://www.kostt.com">KOSTT</a> raporton prodhimin sipas burimit, konsumin dhe rrjedhat me Shqipërinë, Maqedoninë e Veriut dhe Malin e Zi. <a href="https://transparency.entsoe.eu">transparency.entsoe.eu</a></p>
+    <p class="src"><b>2. Electricity Maps (rezervë).</b> Përdoret kur ENTSO-E vonohet, dhe për rrjedhat me Serbinë. Kur të dhënat e matura mungojnë, i vlerëson me modele dhe faqja e shënon këtë si “Vlerësim”. <a href="https://app.electricitymaps.com/zone/XK">electricitymaps.com</a></p>
+    <p class="src"><b>3. ALPEX.</b> Bursa e energjisë Shqipëri–Kosovë, në pronësi të OST dhe KOSTT. Prej saj merret çmimi për zonën e Kosovës. <a href="https://alpex.al/market-results/">alpex.al</a></p>
+    <p class="src"><b>4. Agjencia e Statistikave të Kosovës.</b> Shifrat zyrtare mujore me të cilat krahasohen të dhënat e drejtpërdrejta. <a href="https://ask.rks-gov.net/Themes/Energy">ask.rks-gov.net</a></p>
+    <p class="src" id="chk"></p>
+    <p class="m">Burimi i secilës shifër shënohet poshtë saj. Faqja rifreskohet çdo 10 minuta.</p>
     <p class="m" style="margin-top:18px">Kufijtë në hartë: Natural Earth. Vendndodhjet e centraleve dhe linjave të rrjetit janë të përafërta.</p>
   </div>
 </section>
@@ -161,7 +209,7 @@ const NAMES={coal:'Thëngjill',wind:'Erë',solar:'Diell',hydro:'Ujë',gas:'Gaz',
 const COL={coal:'#9aa3b5',wind:'#6fe3ff',solar:'#f5c542',hydro:'#4f8bff',gas:'#ff8a4c',oil:'#c46a3a',biomass:'#7ed27e',nuclear:'#c18cff',geothermal:'#ff6b6b',unknown:'#d0d6e6','hydro discharge':'#3d6fe0','battery discharge':'#a58cff'};
 const REN=['wind','solar','hydro','biomass','geothermal','hydro discharge'];
 const NB={AL:'Shqipëria',RS:'Serbia',MK:'Maqedonia e V.',ME:'Mali i Zi'};
-const SAMPLE={zone:'XK',powerProductionBreakdown:{coal:820,wind:72,solar:24,hydro:31,unknown:3},powerImportBreakdown:{AL:120,RS:55,MK:0,ME:0},powerExportBreakdown:{AL:0,RS:0,MK:40,ME:28}};
+const SAMPLE={production:{coal:820,wind:72,solar:24,hydro:31,unknown:3},imports:{AL:120,RS:55,MK:0,ME:0},exports:{AL:0,RS:0,MK:40,ME:28},consumption:1057,sources:{production:'shembull',consumption:'shembull',flows:{}},price:{date:'shembull',hour:20,now:141.92,avg:117.2,min:65.59,max:166.83,hourly:[124.1,100.83,72.62,71.49,73.58,65.59,98.13,122.21,112.81,94.89,93.11,77.98,78.08,98.13,125.15,138.25,166.83,160.21,152.8,141.92,152.63,140.42,138.48,133.97].map((p,h)=>({h,p}))},official:{month:'Shkurt 2026',hours:672,source:'Agjencia e Statistikave të Kosovës – Statistikat e Energjisë, Shkurt 2026',url:'https://askapi.rks-gov.net/Custom/a4848af5-1d99-40d4-acd1-d85f2aed7551.pdf',gwh:{thermal:537.41,hydro:29.69,windSolar:34.57,import:402.13,export:294.67}}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>Math.round(v).toLocaleString('sq-AL');
@@ -186,6 +234,8 @@ function find(x,keys,d=0){
 }
 function nums(x){const r={};if(!x)return r;for(const[k,v]of Object.entries(x)){const n=typeof v==='object'&&v?(v.value??v.power??v.mw):v;if(typeof n==='number'&&isFinite(n))r[k]=n}return r}
 function parse(d){
+  if(d&&d.production&&d.sources){const c=o=>{const r={};for(const[k,v]of Object.entries(o||{}))if(typeof v==='number'&&v>=0&&k in NAMES)r[k]=v;return r};const n=o=>{const r={};for(const[k,v]of Object.entries(o||{}))if(typeof v==='number')r[k]=v;return r};
+    return{prod:c(d.production),imp:n(d.imports),exp:n(d.exports),t:d.time||'',est:!!d.estimated,cons:typeof d.consumption==='number'?d.consumption:null,src:d.sources,check:d.check,price:d.price,official:d.official}}
   let prod=nums(find(d,['powerProductionBreakdown','productionBreakdown','production','mix','electricityMix']));
   if(!Object.keys(prod).some(k=>k in NAMES))prod=nums(find(d,['powerConsumptionBreakdown','consumption']));
   for(const k of Object.keys(prod))if(!(k in NAMES)||prod[k]<0)delete prod[k];
@@ -243,18 +293,19 @@ function draw(x,isSample){
   const prod=Object.entries(x.prod).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]);
   const P0=prod.reduce((s,e)=>s+e[1],0);
   const I=Object.values(x.imp).reduce((s,v)=>s+Math.max(0,v),0),E=Object.values(x.exp).reduce((s,v)=>s+Math.max(0,v),0);
-  const C=P0+I-E,coal=x.prod.coal||0,ren=prod.filter(e=>REN.includes(e[0])).reduce((s,e)=>s+e[1],0);
+  const C=x.cons!=null?x.cons:P0+I-E,coal=x.prod.coal||0,ren=prod.filter(e=>REN.includes(e[0])).reduce((s,e)=>s+e[1],0);
   const pc=v=>P0?Math.round(v/P0*100):0,top=prod[0];
   $('head').innerHTML=coal/P0>.5?`Kosova po ndizet me <em>thëngjill</em>`:`Burimi kryesor tani: <em>${esc(NAMES[top[0]].toLowerCase())}</em>`;
   $('sub').textContent=`${pc(coal)}% e rrymës që prodhojmë vjen nga centralet Kosova A dhe B. ${I>E?`Mungesën prej ${fmt(I-E)} MW e marrim nga fqinjët.`:E>I?`Tepricën prej ${fmt(E-I)} MW ua shesim fqinjëve.`:'Jemi në ekuilibër me fqinjët.'}`;
-  $('badge').textContent=isSample?'Të dhëna shembull':(x.est?'Vlerësim · ':'Të dhëna të matura · ')+'Electricity Maps'+(x.t?' · '+new Date(x.t).toLocaleString('sq-AL',{dateStyle:'medium',timeStyle:'short'}):'');
+  const SP=(x.src&&x.src.production)||'Electricity Maps';
+  $('badge').textContent=isSample?'Të dhëna shembull':(x.est?'Vlerësim · ':'Të dhëna të matura · ')+SP+(x.t?' · '+new Date(x.t).toLocaleString('sq-AL',{dateStyle:'medium',timeStyle:'short'}):'');
   $('estN').hidden=!x.est||isSample;
   count($('bigN'),C);count($('fProd'),P0);count($('fCoal'),pc(coal),'%');count($('fRen'),pc(ren),'%');
   $('fNet').dataset.v=0;count($('fNet'),Math.abs(I-E),I>=E?' ↓':' ↑');
   $('fNetL').textContent=I>=E?'MW import neto (blejmë)':'MW eksport neto (shesim)';
   $('mix').innerHTML=prod.map(([k,v])=>`<div title="${esc(NAMES[k])}" data-w="${v/P0*100}" style="background:${COL[k]}"></div>`).join('');
   requestAnimationFrame(()=>requestAnimationFrame(()=>$('mix').querySelectorAll('div').forEach(d=>d.style.width=d.dataset.w+'%')));
-  $('rows').innerHTML=prod.map(([k,v],i)=>`<div class="r rv" style="transition-delay:${i*.08}s"><i style="background:${COL[k]}"></i><div><b>${pc(v)}%</b><span>${esc(NAMES[k])} · ${fmt(v)} MW</span></div></div>`).join('');
+  $('rows').innerHTML=prod.map(([k,v],i)=>`<div class="r rv" style="transition-delay:${i*.08}s"><i style="background:${COL[k]}"></i><div><b>${pc(v)||"<1"}%</b><span>${esc(NAMES[k])} · ${fmt(v)} MW</span></div></div>`).join('');
   const nm=c=>NB[c]||c;
   const ib=Object.entries(x.imp).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1])[0],eb=Object.entries(x.exp).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1])[0];
   const n10=Math.round(coal/P0*10);bulbs(n10);
@@ -263,7 +314,39 @@ function draw(x,isSample){
     `Era, dielli dhe uji japin ${pc(ren)}% tani. Janë të pastra, por varen nga moti.`,
     ib||eb?`${ib?`Më së shumti rrymë na vjen nga ${nm(ib[0])}: ${fmt(ib[1])} MW.`:''} ${eb?`Më së shumti i japim ${nm(eb[0])}: ${fmt(eb[1])} MW.`:''}`:'Tani nuk ka shkëmbim me fqinjët.'
   ].map(s=>`<p class="rv">${esc(s)}</p>`).join('');
+  extras(x,isSample,SP,C);
   drawMap(x);reveal();
+}
+
+function extras(x,isSample,SP,C){
+  const s=x.src||{};
+  $('sProd').textContent=isSample?'':'Burimi: '+SP+(x.est?' · vlerësim':'');
+  $('sCons').textContent=isSample||!s.consumption?'':'· burimi: '+s.consumption;
+  const fl=Object.values(s.flows||{});const fu=[...new Set(fl)];
+  $('sFlow').textContent=isSample||!fu.length?'':'Burimi: '+fu.join(' + ');
+  // cross-check between sources
+  const k=x.check;
+  $('chk').innerHTML=k?`<b>Kontroll i dyfishtë tani:</b> ENTSO-E ${fmt(k.entsoe)} MW · Electricity Maps ${fmt(k.electricitymaps)} MW · diferencë ${esc(k.diffPct)}% ${k.diffPct<=10?'(përputhen)':'(dallim i madh, shifrat duhen marrë me rezervë)'}`:'';
+  // price
+  const pr=x.price;$('priceS').hidden=!pr;
+  if(pr){
+    $('pNow').textContent=pr.now!=null?pr.now.toFixed(2).replace('.',','):'–';
+    $('pSub').textContent=`Sot (${pr.date}): mesatarja ${pr.avg.toFixed(0)} €/MWh, më e lira ${pr.min.toFixed(0)}, më e shtrenjta ${pr.max.toFixed(0)}.`;
+    const mx=Math.max(...pr.hourly.map(h=>h.p),1);
+    $('pbars').innerHTML=pr.hourly.map(h=>`<i class="${h.h===pr.hour?'now':''}" data-h="${Math.max(2,h.p/mx*100)}" title="${String(h.h).padStart(2,'0')}:00 · ${esc(h.p)} €/MWh"></i>`).join('');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>$('pbars').querySelectorAll('i').forEach(i=>i.style.height=i.dataset.h+'%')));
+  }
+  // official comparison
+  const of=x.official;$('offS').hidden=!of;
+  if(of){
+    const g=of.gwh,h=of.hours,avg=v=>v*1000/h,p=x.prod;
+    const now={thermal:(p.coal||0)+(p.gas||0)+(p.oil||0),hydro:p.hydro||0,windSolar:(p.wind||0)+(p.solar||0),import:Object.values(x.imp).reduce((a,b)=>a+b,0),export:Object.values(x.exp).reduce((a,b)=>a+b,0)};
+    const rows=[['thermal','Termocentralet'],['hydro','Hidrocentralet'],['windSolar','Era dhe dielli'],['import','Importi'],['export','Eksporti']];
+    const mx=Math.max(...rows.map(([k])=>Math.max(now[k],avg(g[k]))),1);
+    $('offSub').innerHTML=`Vlera e tanishme (blu) kundrejt mesatares zyrtare mujore (ari) të <a href="${esc(of.url)}">${esc(of.source)}</a>. Ndryshimet sipas orës dhe stinës janë normale; vetëm dallimet shumë të mëdha tregojnë problem në të dhëna.`;
+    $('offRows').innerHTML=rows.map(([k,n])=>`<div class="orow rv"><b>${n}</b><div class="ob"><div><i class="a" data-w="${now[k]/mx*100}"></i>Tani: ${fmt(now[k])} MW</div><div><i class="z" data-w="${avg(g[k])/mx*100}"></i>${esc(of.month)}: ${fmt(avg(g[k]))} MW mesatarisht</div></div></div>`).join('');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>$('offRows').querySelectorAll('i').forEach(i=>i.style.width=(i.dataset.w*0.6)+'%')));
+  }
 }
 
 let io;function reveal(){
@@ -275,7 +358,8 @@ let io;function reveal(){
 
 function load(d,s){try{draw(parse(d),s);return true}catch(err){console.warn(err);return false}}
 load(SAMPLE,true);
-async function auto(){try{const r=await fetch('api/power.php',{cache:'no-store'});if(!r.ok||!(r.headers.get('content-type')||'').includes('json'))return false;const d=await r.json();if(load(d,false))return true}catch{}return false}
+async function get(u){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok||!(r.headers.get('content-type')||'').includes('json'))return null;return await r.json()}catch{return null}}
+async function auto(){for(const u of['api/data','api/power.php']){const d=await get(u);if(d&&load(d,false))return true}return false}
 auto().then(ok=>{if(ok)setInterval(auto,10*60*1000)});
 }
 </script>

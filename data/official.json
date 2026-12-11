@@ -1,0 +1,7 @@
+{
+  "month": "Shkurt 2026",
+  "hours": 672,
+  "source": "Agjencia e Statistikave të Kosovës – Statistikat e Energjisë, Shkurt 2026 (publikuar 14.04.2026)",
+  "url": "https://askapi.rks-gov.net/Custom/a4848af5-1d99-40d4-acd1-d85f2aed7551.pdf",
+  "gwh": { "thermal": 537.41, "hydro": 29.69, "windSolar": 34.57, "import": 402.13, "export": 294.67 }
+}
