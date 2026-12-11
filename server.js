@@ -105,7 +105,7 @@ async function fromEnergyCharts() {
 async function fromEM() {
   if (!process.env.ELECTRICITYMAPS_TOKEN) return { error: 'ELECTRICITYMAPS_TOKEN mungon' };
   const r = await get(EM_URL, { 'auth-token': process.env.ELECTRICITYMAPS_TOKEN });
-  if (r.status !== 200) return { error: 'Electricity Maps ' + r.status };
+  if (r.status !== 200) return { error: 'Electricity Maps ' + r.status + ': ' + String(r.body || '').replace(/\s+/g, ' ').slice(0, 160) };
   const d = JSON.parse(r.body);
   const clean = o => { const x = {}; Object.keys(o || {}).forEach(k => { if (typeof o[k] === 'number' && o[k] >= 0) x[k] = o[k]; }); return x; };
   return {
@@ -235,7 +235,7 @@ async function build() {
     updated: new Date().toISOString(),
     time: ecOk ? ec.time : em.time,
     measuredTime: ecHas ? ec.time : null,
-    sourceTimes: { kostt: ec.time || null, electricitymaps: (em && em.time) || null, alpex: px && !px.error ? px.date : null },
+    sourceTimes: { kostt: ec.time || null, electricitymaps: (em && em.time) || null, electricitymapsError: (em && em.error) || null, alpex: px && !px.error ? px.date : null },
     production, imports, exports, consumption,
     estimated: used.indexOf('Electricity Maps') >= 0 && !!(em && em.estimated),
     sources: { production: used.join(' + '), productionByFuel: prodSource, consumption: consSource, flows: flowSource },

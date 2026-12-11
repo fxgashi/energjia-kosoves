@@ -579,7 +579,7 @@ function extras(x,isSample,SP){
   const fu=[...new Set(Object.values(s.flows||{}))];
   $('sFlow').textContent=isSample||!fu.length?'':T('src')+': '+fu.join(' + ');
   const st=x.st,ht=v=>v?(d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+', '+d.getDate()+'.'+(d.getMonth()+1))(new Date(v)):'–';
-  $('stimes').innerHTML=st?`<b>${esc(T('stH'))}</b> KOSTT/ENTSO-E: ${ht(st.kostt)} · Electricity Maps: ${ht(st.electricitymaps)} · ALPEX: ${esc(st.alpex||'–')}`:'';
+  $('stimes').innerHTML=st?`<b>${esc(T('stH'))}</b> KOSTT/ENTSO-E: ${ht(st.kostt)} · Electricity Maps: ${st.electricitymaps?ht(st.electricitymaps):'– ('+esc(st.electricitymapsError||'?')+')'} · ALPEX: ${esc(st.alpex||'–')}`:'';
   const k=x.check;$('chk').innerHTML=k?T('chk')(esc(T('coalW'))+(k.entsoeTime?' · KOSTT '+hh(new Date(k.entsoeTime)):''),k.entsoe,k.electricitymaps,esc(k.diffPct)):'';
   // price + alerts
   const pr=x.price;$('priceS').hidden=!pr;
