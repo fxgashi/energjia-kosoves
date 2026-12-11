@@ -1,0 +1,7 @@
+# Hide repository files that are not part of the website
+RedirectMatch 404 /\.git
+RedirectMatch 404 /scripts/
+<FilesMatch "\.(md|json|example)$">
+  Require all denied
+</FilesMatch>
+DirectoryIndex index.html

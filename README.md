@@ -4,18 +4,22 @@ Faqe në shqip që e shpjegon thjesht energjinë elektrike të Kosovës: sa prod
 
 ## Si funksionon
 
-- `public/index.html` – faqja (një skedar, pa build).
-- `api/power.js` – funksion serverless në Vercel që thërret Electricity Maps me tokenin tënd. Tokeni nuk del kurrë në shfletues.
-- Faqja thërret `/api/power` kur hapet dhe e rifreskon çdo 10 minuta. Vercel e ruan përgjigjen 10 minuta, që të mos harxhohen thirrjet e API-së.
-- Nëse API nuk përgjigjet, faqja shfaq të dhëna shembull (të shënuara si të tilla).
+- `index.html` – faqja (një skedar, pa build).
+- `api/power.php` – thërret Electricity Maps me tokenin tënd në server. Tokeni nuk del kurrë në shfletues. Ruan përgjigjen 10 minuta; nëse API bie, shfaq përgjigjen e fundit të mirë.
+- Faqja thërret `api/power.php` kur hapet dhe e rifreskon çdo 10 minuta. Nëse nuk merr përgjigje, shfaq të dhëna shembull (të shënuara si të tilla).
 
-## Vendosja në Vercel
+## Vendosja në Hostinger (Git)
 
-1. Importo këtë repository në [vercel.com/new](https://vercel.com/new).
-2. Te **Settings → Environment Variables** shto `ELECTRICITYMAPS_TOKEN`.
-3. Deploy. Kaq.
+1. hPanel → **Advanced → Git**: shto `https://github.com/fxgashi/energjia-kosoves`, branch `main`, dosja `public_html` (ose një nëndosje). Për repo privat, shto Deploy Key-n që jep Hostinger te GitHub → Settings → Deploy keys.
+2. Me **File Manager**, krijo skedarin `energjia-config.php` **jashtë** `public_html` (në dosjen kryesore, një nivel më lart):
 
-Lokalisht: `npm i -g vercel`, kopjo `.env.example` në `.env`, pastaj `vercel dev`.
+   ```php
+   <?php return ['token' => 'TOKENI_YT'];
+   ```
+3. Kliko **Deploy**. Për përditësime automatike, aktivizo **Auto Deployment** dhe shto webhook-un te GitHub.
+4. Kontrollo: `https://domeni-yt/api/power.php` duhet të kthejë JSON.
+
+Tokeni nuk vendoset kurrë në repository.
 
 ## Besueshmëria e të dhënave
 
