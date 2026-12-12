@@ -481,7 +481,7 @@ sq:{
  cleanTop:'Orët më të pastra',
  months:['janar','shkurt','mars','prill','maj','qershor','korrik','gusht','shtator','tetor','nëntor','dhjetor'],
  yoyH:(m,y)=>`${m} ${y} krahasuar me ${m} ${y-1}`,yoyL:{load:'konsum mesatar',coal:'thëngjill mesatarisht',net:'import neto mesatarisht'},vs:'kundrejt',
- loading:'Duke ngarkuar të dhënat…',reading:'Duke lexuar rrjetin e Kosovës…',fail:'Të dhënat nuk u ngarkuan',failH:'Të dhënat nuk janë në dispozicion tani',failSub:'Provoni përsëri pas pak minutash. Arsyeja teknike: '
+ loading:'Duke ngarkuar të dhënat…',reading:'Duke lexuar rrjetin e Kosovës…',fail:'Të dhënat nuk u ngarkuan',failH:'Të dhënat nuk janë në dispozicion tani',failSub:'Provoni përsëri pas pak minutash.',staleN:'KOSTT po i publikon të dhënat me vonesë. Kjo është matja e fundit e publikuar.'
 },
 en:{
  consL:'being used across Kosovo right now',prodL:'MW produced in Kosovo',coalL:'from coal (Kosova A and B)',renL:'from wind, sun and water',
@@ -513,7 +513,7 @@ en:{
  cleanTop:'Cleanest hours',
  months:['January','February','March','April','May','June','July','August','September','October','November','December'],
  yoyH:(m,y)=>`${m} ${y} compared with ${m} ${y-1}`,yoyL:{load:'average consumption',coal:'coal on average',net:'net import on average'},vs:'vs',
- loading:'Loading data…',reading:'Reading Kosovo’s grid…',fail:'Data could not be loaded',failH:'Data is not available right now',failSub:'Please try again in a few minutes. Technical reason: '
+ loading:'Loading data…',reading:'Reading Kosovo’s grid…',fail:'Data could not be loaded',failH:'Data is not available right now',failSub:'Please try again in a few minutes.',staleN:'KOSTT is publishing its data late. This is the latest published measurement.'
 },
 de:{
  consL:'werden gerade im ganzen Kosovo verbraucht',prodL:'MW Erzeugung im Kosovo',coalL:'aus Kohle (Kosova A und B)',renL:'aus Wind, Sonne und Wasser',
@@ -545,7 +545,7 @@ de:{
  cleanTop:'Sauberste Stunden',
  months:['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
  yoyH:(m,y)=>`${m} ${y} im Vergleich zu ${m} ${y-1}`,yoyL:{load:'mittlerer Verbrauch',coal:'Kohle im Mittel',net:'Nettoimport im Mittel'},vs:'gegenüber',
- loading:'Daten werden geladen…',reading:'Das Netz des Kosovo wird gelesen…',fail:'Daten konnten nicht geladen werden',failH:'Daten sind gerade nicht verfügbar',failSub:'Bitte in ein paar Minuten erneut versuchen. Technischer Grund: '
+ loading:'Daten werden geladen…',reading:'Das Netz des Kosovo wird gelesen…',fail:'Daten konnten nicht geladen werden',failH:'Daten sind gerade nicht verfügbar',failSub:'Bitte in ein paar Minuten erneut versuchen.',staleN:'KOSTT veröffentlicht die Daten mit Verzögerung. Dies ist die letzte veröffentlichte Messung.'
 }};
 const L='sq';
 const T=k=>I18N[L][k];
@@ -594,7 +594,7 @@ function nums(x){const r={};if(!x)return r;for(const[k,v]of Object.entries(x)){c
 const FUELS=Object.keys(I18N.sq.fuel);
 function parse(d){
   if(d&&d.production&&d.sources){const c=o=>{const r={};for(const[k,v]of Object.entries(o||{}))if(typeof v==='number'&&v>=0&&FUELS.includes(k))r[k]=v;return r};
-    return{prod:c(d.production),imp:nums(d.imports),exp:nums(d.exports),t:d.time||'',measuredTime:d.measuredTime||null,st:d.sourceTimes||null,nc:d.nowcast||null,est:!!d.estimated,cons:typeof d.consumption==='number'?d.consumption:null,src:d.sources,check:d.check,price:d.price,official:d.official,day:d.day||[],clean:d.clean}}
+    return{prod:c(d.production),imp:nums(d.imports),exp:nums(d.exports),t:d.time||'',measuredTime:d.measuredTime||null,stale:!!d.stale,st:d.sourceTimes||null,nc:d.nowcast||null,est:!!d.estimated,cons:typeof d.consumption==='number'?d.consumption:null,src:d.sources,check:d.check,price:d.price,official:d.official,day:d.day||[],clean:d.clean}}
   let prod=nums(find(d,['powerProductionBreakdown','productionBreakdown','production']));
   for(const k of Object.keys(prod))if(!FUELS.includes(k)||prod[k]<0)delete prod[k];
   if(!Object.keys(prod).length)throw new Error('no production data');
@@ -660,8 +660,8 @@ function draw(x,isSample){
   if(mT){$('measL').textContent=T('measL');$('measT').textContent=T('measF')(mT)}
   $('badge').textContent=isSample?T('sample'):(x.nc?T('ncB'):x.est&&bf.coal!=='ENTSO-E/KOSTT'?T('est'):T('measured'))+' · KOSTT / ENTSO-E';
   const mt=x.measuredTime&&new Date(x.measuredTime),lag=mt&&dt&&(dt-mt)>90*60e3;
-  $('estN').hidden=isSample||!(x.nc||lag||(x.est&&bf.coal!=='ENTSO-E/KOSTT'));
-  $('estN').textContent=x.nc?T('ncN')(hh(new Date(x.nc.measuredTime)),hh(dt),x.nc.accuracy):lag?T('lagN')(String(mt.getHours()).padStart(2,'0')+':00'):T('estAll');
+  $('estN').hidden=isSample||!(x.stale||x.nc||lag||(x.est&&bf.coal!=='ENTSO-E/KOSTT'));
+  $('estN').textContent=x.stale?T('staleN'):x.nc?T('ncN')(hh(new Date(x.nc.measuredTime)),hh(dt),x.nc.accuracy):lag?T('lagN')(String(mt.getHours()).padStart(2,'0')+':00'):T('estAll');
   count($('bigN'),C);count($('fProd'),P0);count($('fCoal'),pc(coal),'%');count($('fRen'),pc(ren),'%');
   $('fNet').dataset.v=0;count($('fNet'),Math.abs(I-E),I>=E?' ↓':' ↑');
   $('fNetL').textContent=I>=E?T('netImp'):T('netExp');
@@ -682,7 +682,7 @@ function extras(x,isSample,SP){
   const fu=[...new Set(Object.values(s.flows||{}))];
   $('sFlow').textContent=isSample||!fu.length?'':T('src')+': '+fu.join(' + ');
   const st=x.st,ht=v=>v?(d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+', '+d.getDate()+'.'+(d.getMonth()+1))(new Date(v)):'–';
-  $('stimes').innerHTML=st?`<b>${esc(T('stH'))}</b> KOSTT/ENTSO-E: ${ht(st.kostt)} · Electricity Maps: ${st.electricitymaps?ht(st.electricitymaps):'– ('+esc(st.electricitymapsError||'?')+')'} · ALPEX: ${esc(st.alpex||'–')}`:'';
+  $('stimes').innerHTML=st?`<b>${esc(T('stH'))}</b> KOSTT/ENTSO-E: ${ht(st.kostt)} · Electricity Maps: ${st.electricitymaps?ht(st.electricitymaps):'–'} · ALPEX: ${esc(st.alpex||'–')}`:'';
   const k=x.check;$('chk').innerHTML=k?T('chk')(esc(T('coalW'))+(k.entsoeTime?' · KOSTT '+hh(new Date(k.entsoeTime)):''),k.entsoe,k.electricitymaps,esc(k.diffPct)):'';
   // price + alerts
   const pr=x.price;$('priceS').hidden=!pr;
@@ -947,7 +947,7 @@ let lastErr='';
 async function get(u){try{const r=await fetch(u,{cache:'no-store'});const ct=r.headers.get('content-type')||'';if(!ct.includes('json')){lastErr=u+': '+r.status;return null}const j=await r.json();if(!r.ok||j.error){lastErr=j.error||(u+': '+r.status);return null}return j}catch(e){lastErr=String(e.message||e);return null}}
 async function auto(){for(const u of['api/data','api/power.php']){const d=await get(u);if(d&&load(d,false))return true}return false}
 let failed=false;
-function showFail(){failed=true;$('badge').textContent=T('fail');$('head').innerHTML=esc(T('failH'));$('sub').textContent=T('failSub')+lastErr;$('bigN').textContent='–'}
+function showFail(){failed=true;$('badge').textContent=T('fail');$('head').innerHTML=esc(T('failH'));$('sub').textContent=T('failSub');if(lastErr)console.warn('rryma.live:',lastErr);$('bigN').textContent='–'}
 
 applyLang();
 coalGame();

@@ -68,43 +68,54 @@ function ecFuel(name) {
 // last index where the series has a number
 const lastIdx = arrs => { let i = -1; arrs.forEach(a => { for (let k = (a || []).length - 1; k >= 0; k--) if (typeof a[k] === 'number') { if (k > i) i = k; break; } }); return i; };
 
+// KOSTT sometimes publishes hours (or a day) late. When nothing is fresh we still show the
+// latest real measurement, with its time, as long as it is not older than STALE_MAX.
+const STALE_MAX = 72 * 3600e3;
 async function fromEnergyCharts() {
   const out = { production: {}, consumption: null, imports: {}, exports: {}, time: null, errors: [] };
   const now = Date.now();
+  const since = isoDay(new Date(now - 3 * 86400e3)), until = isoDay(new Date(now + 86400e3));
   try {
-    const r = await get(EC + '/public_power?country=xk');
+    const r = await get(EC + '/public_power?country=xk&start=' + since + '&end=' + until);
     const d = JSON.parse(r.body);
     const types = d.production_types || [];
+    const secs = d.unix_seconds || [];
+    // newest measured hour across all series
     let tmax = 0;
+    types.forEach(x => { const k = lastIdx([x.data]); const ts = k >= 0 && secs[k] * 1000; if (ts && now - ts < STALE_MAX && ts > tmax) tmax = ts; });
     types.forEach(x => {
       const k = lastIdx([x.data]);
-      const ts = k >= 0 && d.unix_seconds[k] * 1000;
-      if (!ts || now - ts > 8 * 3600e3) return; // each series uses its own latest fresh value
+      const ts = k >= 0 && secs[k] * 1000;
+      if (!ts || !tmax || tmax - ts > 8 * 3600e3) return; // each series uses its own latest value near the newest hour
       const v = x.data[k];
-      if (ts > tmax) tmax = ts;
       if (/^load$/i.test(x.name)) out.consumption = v;
       const f = ecFuel(x.name);
       if (f && v >= 0) out.production[f] = (out.production[f] || 0) + v;
     });
-    // today's hourly series for the 24h chart
+    // hourly series for the 24h chart: today, or the last 24 measured hours if today has nothing yet
     const pick = re => { const x = types.find(y => re.test(y.name)); return x ? x.data : []; };
     const coalS = pick(/lignite|coal/i), loadS = pick(/^load$/i), tradeS = pick(/cross border/i);
-    out.day = (d.unix_seconds || []).map((s, k) => ({ t: s * 1000, coal: coalS[k], load: loadS[k], trade: tradeS[k] }))
+    const all = secs.map((s, k) => ({ t: s * 1000, coal: coalS[k], load: loadS[k], trade: tradeS[k] }))
       .filter(r => typeof r.load === 'number' || typeof r.coal === 'number');
+    const today = isoDay(new Date(now));
+    out.day = all.filter(r => isoDay(new Date(r.t)) === today);
+    if (!out.day.length && tmax) out.day = all.filter(r => r.t > tmax - 24 * 3600e3);
     // same measured hour: everything not covered by coal and net import = other domestic sources (hydro, wind, solar)
-    const lastRow = out.day.filter(r => typeof r.load === 'number' && typeof r.coal === 'number' && typeof r.trade === 'number').pop();
-    if (lastRow && now - lastRow.t < 8 * 3600e3) { const o = lastRow.load - lastRow.coal - lastRow.trade; if (o > 0) out.production.unknown = o; }
-    if (tmax) { out.time = new Date(tmax).toISOString();
+    const lastRow = all.filter(r => typeof r.load === 'number' && typeof r.coal === 'number' && typeof r.trade === 'number').pop();
+    if (lastRow && tmax && tmax - lastRow.t < 8 * 3600e3) { const o = lastRow.load - lastRow.coal - lastRow.trade; if (o > 0) out.production.unknown = o; }
+    if (tmax) {
+      out.time = new Date(tmax).toISOString();
+      if (now - tmax > 8 * 3600e3) out.stale = true;
     } else out.errors.push('Energy-Charts: prodhimi i vonuar');
   } catch (e) { out.errors.push('Energy-Charts prodhimi: ' + e.message); }
   try {
-    const r = await get(EC + '/cbpf?country=xk');
+    const r = await get(EC + '/cbpf?country=xk&start=' + since + '&end=' + until);
     const d = JSON.parse(r.body);
     const cs = (d.countries || []).filter(c => c.name !== 'sum');
     const i = lastIdx(cs.map(c => c.data));
     const ts = d.unix_seconds && d.unix_seconds[i] * 1000;
     const CODE = { Albania: 'AL', 'North Macedonia': 'MK', Montenegro: 'ME', Serbia: 'RS' };
-    if (i >= 0 && ts && now - ts < 8 * 3600e3) {
+    if (i >= 0 && ts && now - ts < STALE_MAX) {
       cs.forEach(c => {
         const code = CODE[c.name], v = c.data[i];
         if (!code || typeof v !== 'number') return;
@@ -236,6 +247,9 @@ async function fromAlpex() {
 // ---------- Combine ----------
 const sum = o => Object.keys(o || {}).reduce((a, k) => a + (o[k] || 0), 0);
 let cache = { at: 0, data: null, emRaw: null };
+// The last good answer is also kept on disk, so a restart never leaves the page empty.
+const SAVED = path.join(require('os').tmpdir(), 'rryma-last-good.json');
+try { const d = JSON.parse(fs.readFileSync(SAVED, 'utf8')); if (d && d.production) cache = { at: 0, data: d }; } catch (e) { /* nothing saved yet */ }
 
 async function build() {
   const [ec, em, px, emh] = await Promise.all([
@@ -292,6 +306,7 @@ async function build() {
     updated: new Date().toISOString(),
     time: useNc ? nc.time : ecOk ? ec.time : em.time,
     measuredTime: ecHas ? ec.time : null,
+    stale: !!(ecOk && ec.stale),
     sourceTimes: { kostt: ec.time || null, electricitymaps: (em && em.time) || null, electricitymapsError: (em && em.error) || null, alpex: px && !px.error ? px.date : null },
     production, imports, exports, consumption,
     estimated: useNc || (used.indexOf('Electricity Maps') >= 0 && !!(em && em.estimated)),
@@ -309,8 +324,15 @@ async function build() {
 
 async function data() {
   if (cache.data && Date.now() - cache.at < TTL) return cache.data;
-  try { cache = { at: Date.now(), data: await build() }; }
-  catch (e) { if (!cache.data) throw e; } // keep the last good answer if everything fails
+  try {
+    cache = { at: Date.now(), data: await build() };
+    if (cache.data.notes.length) console.warn('Shënime: ' + cache.data.notes.join('; '));
+    fs.writeFile(SAVED, JSON.stringify(cache.data), () => {});
+  } catch (e) {
+    console.error(e.message);
+    if (!cache.data) throw e;
+    cache.at = Date.now() - TTL + 2 * 60e3; // keep the last good answer, try again in 2 minutes
+  }
   return cache.data;
 }
 
@@ -421,8 +443,8 @@ const json = (res, status, obj) => { res.writeHead(status, { 'Content-Type': 'ap
 const server = http.createServer((req, res) => {
   const p = (req.url || '/').split('?')[0];
   if (p === '/api/data') {
-    data().then(d => { const o = Object.assign({}, d); delete o._emRaw; json(res, 200, o); })
-      .catch(e => json(res, 502, { error: e.message }));
+    data().then(d => { const o = Object.assign({}, d); delete o._emRaw; delete o.notes; o.sourceTimes = Object.assign({}, o.sourceTimes); delete o.sourceTimes.electricitymapsError; json(res, 200, o); })
+      .catch(() => json(res, 503, { error: 'unavailable' }));
     return;
   }
   if (p === '/api/history') {
@@ -443,4 +465,4 @@ const server = http.createServer((req, res) => {
 });
 
 if (!process.env.RRYMA_TEST) server.listen(PORT, () => console.log('rryma.live po punon në ' + PORT));
-module.exports = { server, parseAlpex, lastIdx, ecFuel };
+module.exports = { server, parseAlpex, lastIdx, ecFuel, data };
