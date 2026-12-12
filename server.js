@@ -105,7 +105,7 @@ async function fromEnergyCharts() {
     if (lastRow && tmax && tmax - lastRow.t < 8 * 3600e3) { const o = lastRow.load - lastRow.coal - lastRow.trade; if (o > 0) out.production.unknown = o; }
     if (tmax) {
       out.time = new Date(tmax).toISOString();
-      if (now - tmax > 8 * 3600e3) out.stale = true;
+      if (now - tmax > 3 * 3600e3) out.stale = true;
     } else out.errors.push('Energy-Charts: prodhimi i vonuar');
   } catch (e) { out.errors.push('Energy-Charts prodhimi: ' + e.message); }
   try {
@@ -265,15 +265,26 @@ async function build() {
   // KOSTT's measured data leads only while it is recent; otherwise the fresher Electricity Maps figures lead
   const ecAge = ec.time ? Date.now() - Date.parse(ec.time) : Infinity;
   const emTime = em && em.time ? Date.parse(em.time) : 0;
-  const ecOk = ecHas && (ecAge < 2 * 3600e3 || !emOk || emTime <= Date.parse(ec.time));
+  // KOSTT's measured data always leads when there is any (up to 72 h old); Electricity Maps leads only when KOSTT has nothing
+  const ecOk = ecHas;
   // No source has the current hour: rryma.live's nowcast built on KOSTT's measured data leads instead
   const useNc = !!nc && !(ecHas && ecAge < 90 * 60e3) && !(emOk && emTime >= Date.parse(nc.time));
   if (!ecOk && !emOk && !useNc) throw new Error('Asnjë burim nuk u përgjigj: ' + [ec.error].concat(ec.errors || [], [em.error]).filter(Boolean).join('; '));
 
   // Production: measured ENTSO-E/KOSTT values (via Energy-Charts) first; fuels it does not report come from Electricity Maps
   const production = {}, prodSource = {};
-  if (emOk) Object.keys(em.production).forEach(f => { production[f] = em.production[f]; prodSource[f] = 'Electricity Maps'; });
-  if (ecOk) Object.keys(ec.production).forEach(f => { production[f] = ec.production[f]; prodSource[f] = 'ENTSO-E/KOSTT'; });
+  if (ecOk) {
+    Object.keys(ec.production).forEach(f => { production[f] = ec.production[f]; prodSource[f] = 'ENTSO-E/KOSTT'; });
+    // KOSTT reports hydro, wind and solar as one measured total ("unknown"). Split that total by
+    // Electricity Maps' latest shares: the total stays measured, only the split comes from Electricity Maps.
+    const OTHER = ['hydro', 'wind', 'solar', 'biomass', 'geothermal'];
+    const parts = emOk ? OTHER.filter(f => em.production[f] > 0 && !(f in ec.production)) : [];
+    const pt = parts.reduce((a, f) => a + em.production[f], 0);
+    if (production.unknown > 0 && pt > 0) {
+      parts.forEach(f => { production[f] = production.unknown * em.production[f] / pt; prodSource[f] = 'ENTSO-E/KOSTT'; });
+      delete production.unknown; delete prodSource.unknown;
+    }
+  } else if (emOk) Object.keys(em.production).forEach(f => { production[f] = em.production[f]; prodSource[f] = 'Electricity Maps'; });
   if (useNc) {
     if (nc.coal != null) { production.coal = nc.coal; prodSource.coal = 'rryma.live'; }
     if (!emOk && nc.other > 0) { production.unknown = nc.other; prodSource.unknown = 'rryma.live'; }
@@ -309,7 +320,7 @@ async function build() {
     stale: !!(ecOk && ec.stale),
     sourceTimes: { kostt: ec.time || null, electricitymaps: (em && em.time) || null, electricitymapsError: (em && em.error) || null, alpex: px && !px.error ? px.date : null },
     production, imports, exports, consumption,
-    estimated: useNc || (used.indexOf('Electricity Maps') >= 0 && !!(em && em.estimated)),
+    estimated: useNc || (!ecOk && !!(em && em.estimated)),
     nowcast: useNc ? { gapHours: nc.gapHours, measuredTime: nc.measuredTime, netImport: nc.netImport, accuracy: nc.accuracy, series: nc.series } : null,
     sources: { production: used.join(' + '), productionByFuel: prodSource, consumption: consSource, flows: flowSource },
     check,
