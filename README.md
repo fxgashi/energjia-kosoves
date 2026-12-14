@@ -18,7 +18,8 @@ Faqe në shqip që e shpjegon thjesht energjinë elektrike të Kosovës: sa prod
 
 | Burimi | Çfarë jep | Roli |
 |---|---|---|
-| ENTSO-E / KOSTT përmes Energy-Charts (Fraunhofer ISE) | thëngjilli, konsumi, rrjedhat me AL, RS, MK, ME | burimi kryesor, falas, pa çelës |
+| ENTSO-E Transparency Platform (API, `ENTSOE_TOKEN`) | prodhimi sipas burimit, konsumi, rrjedhat me AL, RS, MK, ME | burimi kryesor, drejtpërdrejt nga KOSTT/ENTSO-E |
+| ENTSO-E / KOSTT përmes Energy-Charts (Fraunhofer ISE) | të njëjtat të dhëna | rezervë kur API-ja e ENTSO-E nuk përgjigjet ose s'ka token |
 | Electricity Maps | era, dielli, uji + vlerësime | plotëson dhe zëvendëson kur ENTSO-E vonohet |
 | ALPEX | çmimi i bursës për zonën e Kosovës, për çdo orë | çmimi |
 | Agjencia e Statistikave (data/official.json) | shifrat zyrtare mujore | krahasim/verifikim |
@@ -31,6 +32,7 @@ Faqja krahason thëngjillin sipas dy burimeve të para ("kontroll i dyfishtë").
 
 ### Variablat e mjedisit (Hostinger → Node.js → Environment variables)
 
+- `ENTSOE_TOKEN` – tokeni i ENTSO-E (transparency.entsoe.eu → My Account Settings → Web API Security Token)
 - `ELECTRICITYMAPS_TOKEN` – tokeni i Electricity Maps
 
 ### Përditësimi mujor
@@ -41,7 +43,7 @@ Kur ASK publikon raportin e ri mujor të energjisë, ndrysho `data/official.json
 
 1. Importo repository-n `fxgashi/energjia-kosoves` si aplikacion Node.js (full import, jo static).
 2. Cilësimet: Node 18 ose më i ri, komanda e nisjes `npm start`, entry file `server.js`.
-3. Te **Environment variables** shto `ELECTRICITYMAPS_TOKEN` me tokenin tënd.
+3. Te **Environment variables** shto `ENTSOE_TOKEN` dhe `ELECTRICITYMAPS_TOKEN`.
 4. Deploy, pastaj hap `https://domeni-yt/api/power.php`: duhet të kthejë JSON.
 
 ### Alternativë: hosting PHP (pa Node)
@@ -49,7 +51,7 @@ Kur ASK publikon raportin e ri mujor të energjisë, ndrysho `data/official.json
 Vendose repository-n në `public_html` me Git dhe krijo `energjia-config.php` jashtë `public_html`:
 
 ```php
-<?php return ['token' => 'TOKENI_YT'];
+<?php return ['token' => 'TOKENI_ELECTRICITYMAPS', 'entsoe' => 'TOKENI_ENTSOE'];
 ```
 
 Tokeni nuk vendoset kurrë në repository.
